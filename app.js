@@ -27,7 +27,7 @@ look();
 /* ---------- Звук ---------- */
 const PACKS = {}; window.AUDIO_PACK = (id,o) => PACKS[id] = o;
 const AU = new Audio(); let playToken = 0;
-const loadPack = id => PACKS[id] ? Promise.resolve() : new Promise((ok,no)=>{ const s=document.createElement("script"); s.src=`audio/${id}.js`; s.onload=ok; s.onerror=()=>{ s.remove(); no(); }; document.head.append(s); });
+const loadPack = id => PACKS[id] ? Promise.resolve() : new Promise((ok,no)=>{ const s=document.createElement("script"); s.src=`audio/${id}.js?v=4`; s.onload=ok; s.onerror=()=>{ s.remove(); no(); }; document.head.append(s); });
 const aKey = (t,m) => (m?"m|":"") + low(t).replace(/’/g,"'").trim();
 function findAudio(k){ for (const p in PACKS) if (PACKS[p][k]) return PACKS[p][k]; }
 async function say(text, {m=false, slow=S.slow}={}){
