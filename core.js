@@ -13,7 +13,7 @@ const lessonById = id => LESSONS.find(l => l.id === +id);
 const dayKey = (d=new Date()) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 const addDays = (n, from=new Date()) => { const d = new Date(from); d.setHours(12,0,0,0); d.setDate(d.getDate()+n); return dayKey(d); };
 const ruDate = k => { const [y,m,d] = k.slice(0,10).split("-"); return `${+d} ${(RU?["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"]:["January","February","March","April","May","June","July","August","September","October","November","December"])[m-1]}`; };
-const lesName = id => { const l = lessonById(id); return l ? `${RU?"Урок":"Lesson"} ${l.id}` : examName(String(id)); };
+const lesName = id => { if (id==="at") return RU?"Доп. практика":"Extra practice"; const l = lessonById(id); return l ? `${RU?"Урок":"Lesson"} ${l.id}` : examName(String(id)); };
 const plural = (n, a, b, c) => { if (!RU) return n===1 ? a : b; const x = Math.abs(n)%100, y = x%10; return x>10&&x<20 ? c : y===1 ? a : y>1&&y<5 ? b : c; };
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,6);
 const examName = k => k==="mid"||k==="final" ? (RU?"Тест: ":"Test: ")+window.EXAMS[k].name.split(" · ")[0] : `${RU?"Тест модуля":"Module test"} ${k.slice(1)}`;

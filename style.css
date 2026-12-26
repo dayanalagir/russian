@@ -171,3 +171,13 @@ body.inlesson main{padding-bottom:11rem}
 .lhead>div{gap:.5rem}
 @media(max-width:480px){.lhead .round{width:44px;height:44px}.lhead .segs{gap:2px}}
 main{overflow-x:clip}
+
+.kit{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(45%,9rem),1fr));gap:.7rem;margin-top:.7rem}.kit button{display:flex;flex-direction:column;align-items:flex-start;gap:.15rem;text-align:left;min-height:6.6rem;padding:.75rem .7rem;border-radius:var(--r);border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit}.kit b{font-size:.9em;line-height:1.2;hyphens:auto;overflow-wrap:anywhere}.kit span{font-size:.8em;line-height:1.35;color:var(--soft)}.kit em{font-size:.78em;color:var(--it)}.kit i{font-style:normal;font-size:.78em;color:var(--soft);margin-top:auto}
+.cubes{display:grid;grid-template-columns:repeat(5,1fr);gap:.5rem}.cubes span{display:grid;place-items:center;aspect-ratio:1;border-radius:14px;background:var(--card);border:2px solid var(--line);font-size:clamp(1.5rem,8vw,2.6rem)}
+.chip.no{text-decoration:line-through;text-decoration-color:var(--bad);text-decoration-thickness:2px}
+.cz{font-size:1.12em;line-height:2.1}
+.poem p{margin:0 0 .7rem;line-height:1.7;padding:.1rem .4rem;border-radius:8px}.poem p.on{background:var(--ok-bg)}.van{font:inherit;color:var(--soft);background:none;border:0;border-bottom:2px dotted var(--line);padding:0 .1em;min-height:0;letter-spacing:.06em}
+.ws{display:grid;grid-template-columns:repeat(9,1fr);gap:3px;max-width:30rem}.ws button{aspect-ratio:1;border:0;border-radius:8px;background:var(--card);color:var(--ink);font:600 clamp(.95rem,4.4vw,1.35rem)/1 inherit;font-family:inherit;padding:0;min-height:0}.ws .sel{outline:3px solid var(--gold)}.ws .hit{background:var(--ok);color:var(--card)}.ws .shown{background:var(--gold);color:var(--card)}.wl p{margin:.35rem 0}
+.bg{display:grid;grid-template-columns:repeat(5,1fr);gap:.4rem;max-width:26rem}.bg button{aspect-ratio:1;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700;padding:0;display:grid;place-items:center}.bg .on{background:var(--ok);border-color:var(--ok);color:var(--card)}.bg svg{width:1.5rem;height:1.5rem}
+select{width:100%;min-height:48px;font:inherit;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:.4rem .7rem}
+.kick+.phr,.kick+.q{margin-top:.6rem}
