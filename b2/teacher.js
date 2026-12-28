@@ -4,7 +4,7 @@ try { R = JSON.parse(localStorage.getItem("fedya-b2-t-report")||"null"); out = J
 const keep = () => { localStorage.setItem("fedya-b2-t-report", JSON.stringify(R)); localStorage.setItem("fedya-b2-t-out", JSON.stringify(out)); };
 
 /* ---------- Вход ---------- */
-const NEWKEY="https://github.com/settings/personal-access-tokens/new?name=russian&description=Fedya+progress&target_name="+Auth.gh.owner+"&expires_in=366&contents=write";
+const NEWKEY="https://github.com/settings/personal-access-tokens/new?name=russian&description=Fedya+progress&target_name="+Auth.gh.owner+"&expires_in=365&contents=write";
 const isT = () => Cloud.conf()?.role==="teacher";
 function gate(first){ if (isT()) return start();
   V.innerHTML = `<form class="card stack" style="max-width:${first?600:420}px;margin:2rem auto"><h1>${first?"Создать вход для вас":"Вход для Даяны"}</h1>${first?`<p class="soft" style="margin:0">Делается один раз. Потом на любом устройстве нужны только логин и пароль.</p>`:""}${Auth.fields(first)}${first?keyHtml():""}<p class="badt" role="status" style="margin:0"></p><button type="submit" class="btn main wide">${first?"Создать и войти":"Войти"}</button><button type="button" class="link" data-a="gate" data-v="${first?"":"1"}">${first?"У меня уже есть вход":"Я здесь первый раз или забыла пароль"}</button></form>`;
@@ -14,7 +14,7 @@ function gate(first){ if (isT()) return start();
       else { c=await Auth.enter(f.username.value,f.password.value); if (c.role!=="teacher") throw new Error("Это логин Феди. Для кабинета нужен ваш."); }
       Cloud.set(c); await start(); scrollTo(0,0); } catch(x){ s.textContent=/fetch|network|load failed/i.test(x.message)?"Нет интернета. Попробуйте ещё раз.":x.message; b.disabled=false; b.textContent=txt; } };
 }
-const keyHtml = () => `<div><b>Ключ к хранилищу</b><ol class="pts" style="padding-left:1.3rem;margin:.4rem 0 0"><li><a class="link" href="${NEWKEY}" target="_blank" rel="noopener">Откройте создание ключа</a>. Название, срок и права уже заполнены.</li><li>Repository access: выберите Only select repositories и отметьте <b>${Auth.gh.progress}</b> и <b>${Auth.gh.login}</b>.</li><li>Внизу нажмите Generate token, скопируйте ключ и вставьте сюда.</li></ol></div><label class="f">Ключ<input type="password" name="key" autocomplete="off" required></label>`;
+const keyHtml = () => `<div><b>Ключ к хранилищу</b><ol class="pts" style="padding-left:1.3rem;margin:.4rem 0 0"><li><a class="link" href="${NEWKEY}" target="_blank" rel="noopener">Откройте создание ключа</a>. Название, срок и права уже заполнены.</li><li>Repository access: переключите с All repositories на <b>Only select repositories</b> и отметьте только <b>${Auth.gh.progress}</b> и <b>${Auth.gh.login}</b>.</li><li>Внизу нажмите Generate token, скопируйте ключ и вставьте сюда.</li></ol></div><label class="f">Ключ<input type="password" name="key" autocomplete="off" required></label>`;
 /* проверяем, что ключ правда пишет в оба хранилища, и создаём вход */
 async function makeKey(login,pass,key,old){ const c=Auth.conf({ t:key },"","teacher"); await Cloud.test(c); const r=await Cloud.req("/contents/check.json",{ conf:c }), sha=r.ok?(await r.json()).sha:undefined, w=await Cloud.req("/contents/check.json",{ conf:c, method:"PUT", body:JSON.stringify({ message:"check", sha, content:btoa(new Date().toISOString()) }) }); if (!w.ok) throw new Error("Ключ не разрешает запись. В правах ключа нужно Contents: Read and write."); return Auth.create(login,pass,"t",key,old); }
 async function start(){
