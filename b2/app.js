@@ -2,19 +2,17 @@
 const CFG = window.CONFIG, PREVIEW = new URLSearchParams(location.search).has("preview");
 /* в браузере Даяны ссылка Феди открывается только для просмотра */
 const VIEW = !PREVIEW && (new URLSearchParams(location.search).has("view") || Cloud.conf()?.role==="teacher");
-const KEY = PREVIEW ? "fedya-b2-preview" : "fedya-b2";
+const KEY = PREVIEW ? "fedya-all-preview" : "fedya-all";
 const STEPS = ["Warm-up","Dialogue","Words","Sound","Rule","Practice","Transform","Fill the text","Reading","Writing","Quick replies","Speaking"];
 const GAPS = [1,1,3,7,14,30,60];
 
 /* ---------- Состояние ---------- */
 const fresh = () => ({ v:1, created:dayKey(), goal:CFG.goalPerWeek, mins:CFG.minutes, days:{}, coins:{b:0,z:0}, earned:{b:0,z:0}, lessons:{}, tests:{}, calls:{}, srs:{}, custom:[], notes:[], mist:[], writ:[], spk:{}, exam:null, phon:{}, vid:{}, owned:[], pals:null, sup:{oats:0,tea:0,hummus:0}, milk:0, caught:0, reads:{}, wear:"", inv:{}, off:[], set:{}, hwx:{}, boost:false, rest:"", coupons:[], applied:[], msgs:[], weeks:{}, theme:"", dark:2, noacc:false, fs:21, brk:8, calm:false, slow:false, remind:{days:[1,3,5,0],time:"20:00"} });
 let S;
-try { S = Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY)||"{}")); } catch(e){ S = fresh(); }
-/* первый вход: привычные настройки и команда переезжают из курса A1–A2 */
-try { if (!PREVIEW && !localStorage.getItem(KEY)) { const o=JSON.parse(localStorage.getItem("fedya-russian")||"null"); if (o) ["goal","mins","theme","dark","noacc","fs","brk","calm","slow","remind","owned","off","wear","pals","set"].forEach(k=>{ if (o[k]!==undefined) S[k]=o[k]; }); } } catch(e){}
+try { S = loadAll(); } catch(e){ W = empty(); S = flat(W); }
 let dirty = false, saveFail = false;
-if (VIEW) S = fresh();
-function save(){ dirty = true; if (VIEW) return; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){ if (!saveFail) { saveFail = true; toast("The browser will not save your progress. Check that you are not in incognito mode.", 6000); } } }
+if (VIEW) { W = empty(); S = flat(W); }
+function save(){ dirty = true; if (VIEW) return; try { store(); } catch(e){ if (!saveFail) { saveFail = true; toast("The browser will not save your progress. Check that you are not in incognito mode.", 6000); } } }
 if (navigator.storage?.persist && !PREVIEW) navigator.storage.persist().catch(()=>{});
 const today = () => S.days[dayKey()] ||= { sec:0, b:0, act:[] };
 function earn(b=0, z=0){ if (b && S.boost && lessonCtx && !S.lessons[lessonCtx.l.id]?.done) b*=2; S.coins.b+=b; S.earned.b+=b; S.coins.z+=z; S.earned.z+=z; today().b+=b; save(); drawPurse(); }
@@ -102,7 +100,7 @@ function drawPurse(){ const p=$("#purse"); if (p) p.innerHTML = `<span>${COIN_B}
 function shell(){
   document.body.classList.remove("inlesson");
   const due = dueWords().length, tabs=[["home","Lessons",ICON.lesson],["review","Review",ICON.repeat],["dict","Dictionary",ICON.book],["cab","Office",ICON.home]];
-  $("#chrome").innerHTML = `<div class="top"><span class="brand" lang="ru">${PREVIEW?"Preview for Dayana":VIEW?"Глазами Феди":"Русский для "+esc(CFG.student.split(" ")[0]==="Фёдор"?"Феди":"вас")}</span><button class="purse" id="purse" data-go="shop" aria-label="Shop"></button></div>
+  $("#chrome").innerHTML = `<div class="top"><span class="brand" lang="ru">${PREVIEW?"Preview for Dayana":VIEW?"Глазами Феди":"Русский для "+esc(CFG.student.split(" ")[0]==="Фёдор"?"Феди":"вас")}</span><button class="purse" id="purse" data-go="shop" aria-label="Shop"></button></div>${partTabs()}
   <nav class="tabs" aria-label="Sections">${tabs.map(t=>`<button data-tab="${t[0]}" ${tab===t[0]?'aria-current="page"':""}>${t[2]}${t[1]}${t[0]==="review"&&due?`<i>${due}</i>`:""}</button>`).join("")}</nav>`;
   drawPurse(); navigator.setAppBadge?.(due).catch(()=>{});
 }
@@ -261,7 +259,7 @@ PAGES.home = () => {
   <section class="card row between"><div><b>This week: ${act} of ${S.goal}</b>${Shop.resting()?` <span class="small soft">on holiday until ${ruDate(S.rest)}</span>`:""}<br><span class="small soft">${act>=S.goal?"Goal reached, the 🤌🏻 is yours":`Get to ${S.goal} and earn a 🤌🏻`}</span></div><div class="week" aria-hidden="true">${[...Array(S.goal)].map((_,i)=>`<span class="${i<act?"on":""}">${i<act?ICON.check:""}</span>`).join("")}</div></section>
   ${due?`<button class="btn wide" data-tab="review">Review ${due} ${plural(due,"word","words","words")}</button>`:""}
   ${hw.length?`<section class="card"><h3>Homework: speaking</h3>${hw.map(x=>`<div class="hw"><span><b>${esc(x.t)}</b><br><span class="small soft">${esc(x.sp.p)}</span><br><span class="small ${Shop.late(x.id)?"badt":"soft"}">${Shop.late(x.id)?"The deadline has passed, but it still counts: +5 instead of +15":`Send by ${ruDate(Shop.due(x.id))}`}</span></span>${Shop.n("hw")?`<button class="link" data-act="hwfr" data-id="${x.id}">Freeze for 7 days · you have ${Shop.n("hw")}</button>`:""}<span class="row"><button class="btn" data-act="hw" data-id="${x.id}">Open</button><button class="btn" data-act="hwok" data-id="${x.id}">${ICON.check} Done</button></span></div>`).join("")}</section>`:""}</div><div class="mods">
-  <p class="small soft">Forgot something from A1 or A2? <a class="link" href="../">The first course</a> is still there, with your progress.</p>
+  <p class="small soft">Forgot something from A1 or A2? <a class="link" href="../" data-part="a">The first course</a> is still there, with your progress.</p>
   ${Learn.homePhon()}
   ${COURSE.map(m=>{ const t="m"+m.id, tOk=S.tests[t], cl=S.calls[t], md=PREVIEW||modDone(m); const ex=m.id===6?"mid":m.id===12?"final":null;
     return `<section class="mod"><h2 lang="ru">${m.id}. ${esc(m.title)}</h2><p class="soft">${esc(m.sub.split(" · ")[0])}</p>
@@ -443,15 +441,18 @@ PAGES.results = () => { const t=Object.entries(S.tests), ms=S.mist.slice(-30).re
   { fix(){ const seen=new Set(), its=S.mist.slice().reverse().filter(m=>"tolcr".includes(m.k||"-")).map(m=>{ const l=lessonById(m.l); if (!l) return null; const e=l.ex.find(x=>(x[0]==="t"&&x[2][0]===m.c)||(x[0]==="o"&&x[1]===m.c)||(x[0]==="l"&&x[1]===m.c)||(x[0]==="c"&&x[1]===m.q)); if (e) return exItem(e,l); const w=l.words.find(x=>eq(x[0],m.c)||x[2]===m.c); return w?wordItem(w,l,"r"):null; }).filter(x=>{ if(!x) return false; const k=x.q||x.ru; if (seen.has(k)) return false; seen.add(k); return true; }).slice(0,10); if (!its.length) return toast("These mistakes are already covered in review"); lessonShell(0,1,()=>go("results")); quiz(its,{ title:"Fixing mistakes", done:()=>{ activity("Fixing mistakes"); go("results"); } }); } }); };
 
 /* ---------- Связь, синхронизация ---------- */
-function report(){ const hard=Object.entries(S.srs).filter(([,c])=>c.bad).sort((a,b)=>b[1].bad-a[1].bad).slice(0,25).map(([k,c])=>[k,c.bad,c.ok]); const dl=Object.entries(S.days).slice(-60).map(([k,d])=>[k,d.sec,d.b,[...new Set(d.act)].slice(0,8)]);
-  return { v:1, at:new Date().toISOString(), days:dl, lessons:S.lessons, tests:S.tests, calls:S.calls, words:Object.keys(S.srs).length, strong:Object.values(S.srs).filter(c=>c.b>=3).length, due:dueWords().length, hard, mist:S.mist.slice(-60), writ:S.writ.slice(-12).map(w=>({id:w.id,d:w.d,l:w.l,txt:w.txt.slice(0,1500),chk:w.chk,fb:!!w.fb,t:w.t,q:w.q})), tasks:(S.tasks||[]).slice(-40).map(t=>({id:t.id,title:t.title,d:t.d,done:t.done})), spk:S.spk, phon:S.phon, vid:S.vid, reads:S.reads, caught:S.caught, coins:S.coins, earned:S.earned, coupons:S.coupons, custom:S.custom.length, rest:Shop.resting()?S.rest:"", inv:S.inv, pals:Pals.keys.map(k=>[Pals.name(k),Math.round(Pals.level(k))]), goal:S.goal }; }
-function applyFb(items){ let n=0; items.forEach(i=>{ if (!i.id||S.applied.includes(i.id)) return; S.applied.push(i.id); n++; if (i.task) (S.tasks ||= []).push({ id:i.id, d:i.d, ...i.task }); if (i.to?.startsWith("w:")) { const w=S.writ.find(x=>x.id===i.to.slice(2)); if (w) w.fb=i.txt; } if (i.to?.startsWith("sp:")) { const k=i.to.slice(3); S.spk[k]={ d:S.spk[k]?.d||dayKey(), ok:true }; } if (i.to?.startsWith("call:")) { S.calls[i.to.slice(5)] = { ...(S.calls[i.to.slice(5)]||{d:dayKey()}), ok:true }; } earn(+i.b||0,+i.z||0); S.msgs.push({ id:i.id, d:i.d, txt:i.txt||(i.to?.startsWith("call:")?"The call counts!":"A gift for you"), b:+i.b||0, z:+i.z||0 }); }); if (n) { save(); if (!inLesson) go(tab==="home"?"home":tab); } return n; }
+/* отчёт для Даяны по каждой вкладке */
+const reports = () => { whole(); return { at:new Date().toISOString(), a:reportOf("a"), b:reportOf("b") }; };
+const reportOf = p => report(p===PART?S:flat(W,p), p===PART?dueWords().length:Object.values(W[p].srs||{}).filter(c=>c.due<=dayKey()).length);
+function report(S, due){ const hard=Object.entries(S.srs).filter(([,c])=>c.bad).sort((a,b)=>b[1].bad-a[1].bad).slice(0,25).map(([k,c])=>[k,c.bad,c.ok]); const dl=Object.entries(S.days).slice(-60).map(([k,d])=>[k,d.sec,d.b,[...new Set(d.act)].slice(0,8)]);
+  return { v:1, at:new Date().toISOString(), days:dl, lessons:S.lessons, tests:S.tests, calls:S.calls, words:Object.keys(S.srs).length, strong:Object.values(S.srs).filter(c=>c.b>=3).length, due, hard, mist:S.mist.slice(-60), writ:S.writ.slice(-12).map(w=>({id:w.id,d:w.d,l:w.l,txt:w.txt.slice(0,1500),chk:w.chk,fb:!!w.fb,t:w.t,q:w.q})), tasks:(S.tasks||[]).slice(-40).map(t=>({id:t.id,title:t.title,d:t.d,done:t.done})), spk:S.spk, phon:S.phon, vid:S.vid, reads:S.reads, caught:S.caught, coins:S.coins, earned:S.earned, coupons:S.coupons, custom:S.custom.length, rest:S.rest&&S.rest>=dayKey()?S.rest:"", inv:S.inv, pals:Pals.keys.map(k=>[Pals.name(k),Math.round(Pals.level(k))]), goal:S.goal }; }
+function applyFb(items){ let n=0; items.forEach(i=>{ if (!i.id||S.applied.includes(i.id)) return; S.applied.push(i.id); n++; const T=(i.p||"a")===PART?S:W[i.p||"a"]; if (i.task) (S.tasks ||= []).push({ id:i.id, d:i.d, ...i.task }); if (i.to?.startsWith("w:")) { const w=T.writ.find(x=>x.id===i.to.slice(2)); if (w) w.fb=i.txt; } if (i.to?.startsWith("sp:")) { const k=i.to.slice(3); T.spk[k]={ d:T.spk[k]?.d||dayKey(), ok:true }; } if (i.to?.startsWith("call:")) { T.calls[i.to.slice(5)] = { ...(T.calls[i.to.slice(5)]||{d:dayKey()}), ok:true }; } earn(+i.b||0,+i.z||0); S.msgs.push({ id:i.id, d:i.d, txt:i.txt||(i.to?.startsWith("call:")?"The call counts!":"A gift for you"), b:+i.b||0, z:+i.z||0 }); }); if (n) { save(); if (!inLesson) go(tab==="home"?"home":tab); } return n; }
 PAGES.link = () => { const c=Cloud.conf(); page(`<div class="stack">${backCab}<h1>Dayana</h1>${c?`<div class="card"><b>${Sync.err?"Could not send just now":"Same progress on every device"}</b><p class="soft" style="margin:.3rem 0">${Sync.err?esc(Sync.err)+". I'll try again after the next task.":S.synced?"Last synced: "+new Date(S.synced).toLocaleString("en-GB",{day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"}):"Not synced yet."}</p><button class="btn" data-act="now">Sync now</button></div>`:""}
   <div class="card"><h3>Send a report by messenger</h3><p class="soft" style="margin-top:.4rem">Dayana will see lessons, mistakes, texts and coupons. Notes are not included.</p><button class="btn main" data-act="rep">Send the report</button></div>
   <div class="card"><h3>Reply from Dayana</h3><p class="soft" style="margin-top:.4rem">If Dayana sent you a code, paste it here. A link can simply be opened.</p><input type="text" id="fbc" aria-label="Code from Dayana"><button class="btn" style="margin-top:.6rem" data-act="fb">Accept</button></div>
   <h2>Messages</h2>${S.msgs.length?S.msgs.slice().reverse().map(m=>`<div class="card"><span class="small soft">${m.d?ruDate(m.d):""}</span><p class="pre" style="margin:0">${esc(m.txt)}</p>${m.b||m.z?`<p style="margin:.4rem 0 0">${m.b?`+${m.b} ${COIN_B} `:""}${m.z?`+${m.z} ${COIN_Z}`:""}</p>`:""}</div>`).join(""):'<p class="soft">Replies and gifts will appear here.</p>'}</div>`,
   { async now(b){ b.disabled=true; b.textContent="Syncing…"; await Sync.pull(); PAGES.link(); toast(Sync.err?"It didn't work: "+esc(Sync.err):"Up to date"); }, rep:sendReport, async fb(){ try { const o=await unpack($("#fbc").value); const n=applyFb(o.items||[]); toast(n?"Received!":"This message has already been accepted"); if (n) PAGES.link(); } catch(e){ toast("The code can't be read. Copy the whole of it."); } } }); };
-async function sendReport(){ const code=await pack(report()), url=new URL("teacher.html",location.href.split(/[?#]/)[0]).href+"#r="+code;
+async function sendReport(){ const code=await pack(reportOf(PART)), url=new URL("teacher.html",location.href.split(/[?#]/)[0]).href+"#r="+code;
   if (url.length<3500 && navigator.share) { try { await navigator.share({ title:"My Russian", url }); return; } catch(e){ if (e.name==="AbortError") return; } }
   const f=new File([code],`russian-report-${dayKey()}.txt`,{type:"text/plain"}); if (navigator.canShare?.({files:[f]})) { try { await navigator.share({files:[f]}); return; } catch(e){ if (e.name==="AbortError") return; } }
   download(f,f.name); toast("The report file is in your downloads. Send it to Dayana.",4500); }
@@ -485,7 +486,7 @@ PAGES.watch = id => { const l=lessonById(id); lessonShell(0,1,()=>go("home")); L
 
 /* ---------- Запуск ---------- */
 document.addEventListener("visibilitychange",()=>{ if (document.hidden) { const d=dirty; save(); stopAll(); if (d) Sync.push(); } else if (!inLesson && !Sync.typing()) Sync.pull(); });
-(async()=>{ go("home"); Learn.keys(); const H=location.hash; Auth.hash(); addEventListener("hashchange",()=>Auth.hash());
+(async()=>{ let T0="home"; try { T0=sessionStorage.getItem("fedya-tab")||"home"; sessionStorage.removeItem("fedya-tab"); } catch(e){} go(["review","dict","cab","shop","gym","atelier","settings","reads"].includes(T0)?T0:"home"); Learn.keys(); const H=location.hash; Auth.hash(); addEventListener("hashchange",()=>Auth.hash());
   if (H.startsWith("#fb=")) { try { const o=await unpack(H); if (!VIEW) applyFb(o.items||[]); } catch(e){} history.replaceState(null,"",location.pathname+location.search); }
   if (VIEW) await Sync.view(); else await Sync.pull();
   if ("serviceWorker" in navigator && location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{}); })();

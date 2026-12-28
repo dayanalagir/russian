@@ -1,5 +1,5 @@
 /* Страница Даяны */
-const V = $("#view"), CFG = window.CONFIG; let R = null, out = [], msg = "";
+const V = $("#view"), CFG = window.CONFIG; const PART = window.LEVEL==="b"?"b":"a", ROOT = new URL(PART==="b"?"../":"./",location.href.split(/[?#]/)[0]).href; let R = null, out = [], msg = "";
 try { R = JSON.parse(localStorage.getItem("fedya-t-report")||"null"); out = JSON.parse(localStorage.getItem("fedya-t-out")||"[]"); } catch(e){}
 const keep = () => { localStorage.setItem("fedya-t-report", JSON.stringify(R)); localStorage.setItem("fedya-t-out", JSON.stringify(out)); };
 
@@ -22,14 +22,14 @@ async function start(){
   else await load();
   draw();
 }
-async function load(){ try { const p = await Cloud.getJSON("progress.json"), f = await Cloud.getJSON("feedback.json"); if (f?.items) out = f.items; if (p?.report) { R = p.report; msg=""; } else msg = ""; keep(); } catch(e){ msg = "Не удалось загрузить: "+(/401/.test(e.message)?"ключ больше не действует. Откройте «Ваш вход» и замените ключ":e.message); } }
+async function load(){ try { const p = await Cloud.getJSON("all.json"), f = await Cloud.getJSON("feedback.json"); if (f?.items) out = f.items.filter(i=>(i.p||"a")===PART); if (p?.report?.[PART]) { R = p.report[PART]; msg=""; } else msg = ""; keep(); } catch(e){ msg = "Не удалось загрузить: "+(/401/.test(e.message)?"ключ больше не действует. Откройте «Ваш вход» и замените ключ":e.message); } }
 async function copy(s,ok){ try { await navigator.clipboard.writeText(s); toast(ok,4500); } catch(e){ prompt("Скопируйте:",s); } }
 /* вернулись на вкладку: свежие данные, если ничего не набирается */
 document.addEventListener("visibilitychange",async()=>{ if (document.hidden||!Cloud.conf()||!isT()||$("form")||[...document.querySelectorAll("textarea,#ot")].some(x=>x.value.trim())) return; const y=scrollY; await load(); draw(); scrollTo(0,y); });
 
 let inv="";
-function linkHtml(){ const c=Cloud.conf(), home=new URL("index.html",location.href.split(/[?#]/)[0]).href.replace("index.html","");
-  return `<section class="card stack"><h3>${R?"Федя и вы связаны":"Пригласите Федю"}</h3><p class="soft" style="margin:0">${R?"Прогресс общий на всех его устройствах. Если Федя забудет пароль, отправьте новое приглашение: он придумает новый, уроки останутся.":"По приглашению Федя сам придумает логин и пароль. Потом он входит с ними на телефоне и на компьютере, а его прогресс появляется здесь."}</p><div class="row"><button class="btn ${R?"":"main"}" data-a="invite">Скопировать приглашение</button><a class="btn" href="index.html">Посмотреть глазами Феди</a></div>${inv?`<p class="small" style="margin:0;overflow-wrap:anywhere">${esc(home+"#i="+inv)}</p><p class="small soft" style="margin:0">Ссылка сработает один раз, в течение 30 дней. Отправьте её только Феде.</p>`:""}
+function linkHtml(){ const c=Cloud.conf(), home=ROOT;
+  return `<section class="card stack"><h3>${R?"Федя и вы связаны":"Пригласите Федю"}</h3><p class="soft" style="margin:0">${R?"Прогресс общий на всех его устройствах. Если Федя забудет пароль, отправьте новое приглашение: он придумает новый, уроки останутся.":"По приглашению Федя сам придумает логин и пароль. Потом он входит с ними на телефоне и на компьютере, а его прогресс появляется здесь."}</p><div class="row"><button class="btn ${R?"":"main"}" data-a="invite">Скопировать приглашение</button><a class="btn" href="index.html?view=1">Посмотреть глазами Феди</a></div>${inv?`<p class="small" style="margin:0;overflow-wrap:anywhere">${esc(home+"#i="+inv)}</p><p class="small soft" style="margin:0">Ссылка сработает один раз, в течение 30 дней. Отправьте её только Феде.</p>`:""}
   <details><summary>Ваш вход: ${esc(c.login)}</summary><form class="stack" id="acc" style="margin-top:.8rem;max-width:600px">${Auth.fields(true,c.login)}<details><summary class="small">Заменить ключ (раз в год или если он перестал работать)</summary><div class="stack" style="margin-top:.6rem">${keyHtml().replace(" required","")}<p class="small soft" style="margin:0">После замены отправьте Феде новое приглашение.</p></div></details><p class="badt" role="status" style="margin:0"></p><div class="row"><button type="submit" class="btn">Сохранить</button><button type="button" class="link" data-a="out">Выйти на этом устройстве</button></div></form></details></section>`; }
 document.addEventListener("submit",async e=>{ if (e.target.id!=="acc") return; e.preventDefault(); const f=e.target, s=$("[role=status]",f), c=Cloud.conf(), key=f.key.value.trim(), bad=Auth.check(f.username.value,f.password.value); if (bad) return void (s.textContent=bad); s.textContent="Сохраняю…"; try { Cloud.set(key ? await makeKey(f.username.value,f.password.value,key,c.login) : await Auth.create(f.username.value,f.password.value,"t",c.token,c.login)); draw(); toast("Сохранено"); } catch(x){ s.textContent=x.message; } });
 const rows = (h, r) => `<div class="tbl"><table><tr>${h.map(x=>`<th>${x}</th>`).join("")}</tr>${r.join("")}</table></div>`;
@@ -62,7 +62,7 @@ function dash(){
   <section class="mod"><h2>Написать Феде</h2><div class="stack" style="margin-top:.7rem"><textarea id="mt" style="min-height:5rem" aria-label="Сообщение" placeholder="Feffe, sei un genio! 🤌🏻"></textarea><div class="row"><label class="f" style="width:9rem">Нейтрино<input type="text" inputmode="numeric" id="mb" value="0"></label><label class="f" style="width:9rem">🤌🏻<input type="text" inputmode="numeric" id="mz" value="0"></label></div><button class="btn main" data-a="msg">Отправить сообщение</button></div></section>`;
 }
 async function send(item){
-  item = { id:uid(), d:dayKey(), ...item };
+  item = { id:uid(), d:dayKey(), p:PART, ...item };
   if (Cloud.conf()) { try { const f = await Cloud.getJSON("feedback.json") || { items:[] }; f.items = [...f.items, item].slice(-200); await Cloud.putJSON("feedback.json", f); out.push(item); keep(); draw(); toast("Отправлено. Федя увидит при следующем входе"); } catch(e){ toast("Не отправилось: "+esc(e.message),4500); } return; }
   const code = await pack({ items:[item] }), url = new URL("index.html", location.href.split(/[?#]/)[0]).href+"#fb="+code;
   const mark = () => { out.push(item); keep(); draw(); };
@@ -75,7 +75,7 @@ document.addEventListener("click", async e => {
   if (a==="paste") { const s = prompt("Вставьте код или ссылку из сообщения:"); if (s) try { R = await unpack(s); msg=""; keep(); draw(); scrollTo(0,0); } catch(y){ toast("Код не читается. Скопируйте его целиком."); } }
   if (a==="reload"&&Cloud.conf()) { b.disabled=true; b.textContent="Загружаю…"; await load(); draw(); scrollTo(0,0); }
   if (a==="gate") gate(!!b.dataset.v);
-  if (a==="invite") { b.disabled=true; b.textContent="Создаю…"; try { inv=await Auth.invite(); draw(); const u=new URL("index.html",location.href.split(/[?#]/)[0]).href.replace("index.html",""); await copy(`Федя, вот твоё приглашение 🤌🏻\nOpen it on the phone where you already study, invent a login and a password. Then log in with them on your computer: ${u}\nApri il link sul telefono dove già studi e inventa login e password. Poi accedi anche sul computer.\n\n${u}#i=${inv}`,"Приглашение скопировано. Вставьте его Феде в чат"); } catch(x){ draw(); toast("Не получилось: "+esc(x.message),5000); } }
+  if (a==="invite") { b.disabled=true; b.textContent="Создаю…"; try { inv=await Auth.invite(); draw(); const u=ROOT; await copy(`Федя, вот твоё приглашение 🤌🏻\nOpen it on the phone where you already study, invent a login and a password. Then log in with them on your computer: ${u}\nApri il link sul telefono dove già studi e inventa login e password. Poi accedi anche sul computer.\n\n${u}#i=${inv}`,"Приглашение скопировано. Вставьте его Феде в чат"); } catch(x){ draw(); toast("Не получилось: "+esc(x.message),5000); } }
   if (a==="out") { Cloud.set(null); R=null; out=[]; ["fedya-t-report","fedya-t-out"].forEach(k=>localStorage.removeItem(k)); gate(); }
   if (a==="call") { b.disabled=true; await send({ to:"call:"+b.dataset.k, txt:"The call counts! Горжусь тобой, Федя! 🤌🏻", z:2 }); b.disabled=false; }
   if (a==="wfb") { const t=$(`[data-w="${b.dataset.id}"]`).value.trim(); if (!t) return toast("Напишите комментарий"); b.disabled=true; await send({ to:"w:"+b.dataset.id, txt:"About your text: "+t, b:10 }); b.disabled=false; }

@@ -1,8 +1,8 @@
 /* Мастерская: доп. практика. Тексты лежат в bank.js (собирается из src3), здесь только правила игры. Файл общий для обоих курсов. */
 const LV = window.LEVEL||"a";
 const Atelier = {
-  st(){ return S.at ||= { done:{}, bingo:{}, lines:{}, draft:{}, lv:LV }; },
-  lv(){ return this.st().lv||LV; },
+  st(){ return S.at ||= { done:{}, bingo:{}, lines:{}, draft:{} }; },
+  lv(){ return S.alv||LV; },
   by(k){ const v=this.lv(), f=x=>Array.isArray(x)?x[0]:x.lv; const a=EXTRA[k].map((x,i)=>[x,i]).filter(x=>f(x[0])===v||(v==="b"&&["tw","P","S"].includes(k))); return a; },
   mark(id,name,coins=8){ const s=this.st(), first=!s.done[id]; s.done[id]=dayKey(); if (first) earn(coins); activity(name); save(); Sync.soon(); const t=(S.tasks||[]).find(t=>t.ref===id&&!t.done); if (t) { t.done=dayKey(); save(); } if (first) toast(`+${coins} ${COIN_B}`); return first; },
   text(id,title,q,txt){ S.writ.push({ id:uid(), d:dayKey(), l:"at", t:title, q, txt, chk:[] }); if (S.writ.length>80) S.writ.shift(); save(); },
@@ -15,7 +15,7 @@ const Atelier = {
     page(`<div class="stack"><button class="link" data-tab="home">To lessons</button><h1>Мастерска́я · Il laboratorio</h1><p>Extra practice, as much as you want and in any order. Nothing here is compulsory, everything counts.</p><div class="chips"><button class="chip ${v==="a"?"on":""}" data-act="lv" data-v="a">A1 – A2</button><button class="chip ${v==="b"?"on":""}" data-act="lv" data-v="b">B1 – B2</button></div>
     ${this.tasksHtml(T)}<button class="btn main wide" data-act="any">Surprise me · Sorprendimi</button>
     ${this.KIT.map(([h,L])=>`<section><h2>${h}</h2><div class="kit">${L.map(x=>{ const c=this.count[x[0]], a=c?this.by(c):0, d=c?a.filter(y=>s.done[this.id(c,y)]).length:0; return `<button data-act="k" data-v="${x[0]}"><b lang="ru">${x[1]}</b><span>${x[2]}</span><em lang="it">${x[3]}</em>${c?`<i>${d} / ${a.length}</i>`:""}</button>`; }).join("")}</div></section>`).join("")}</div>`,
-    { lv(b){ s.lv=b.dataset.v; save(); Atelier.page(); }, k:b=>this.open(b.dataset.v), any:()=>this.any(), task:b=>this.task(b.dataset.id) }); },
+    { lv(b){ S.alv=b.dataset.v; save(); Atelier.page(); }, k:b=>this.open(b.dataset.v), any:()=>this.any(), task:b=>this.task(b.dataset.id) }); },
   tasksHtml:T=>T.length?`<section class="card"><p class="kick">Extra from Dayana</p>${T.map(t=>`<div class="hw"><span><b>${esc(t.title)}</b>${t.txt&&t.type!=="dict"?`<br><span class="small soft pre">${esc(t.txt.slice(0,160))}</span>`:""}</span><button class="btn" data-act="task" data-id="${t.id}">Open · Apri</button></div>`).join("")}</section>`:"",
   id:(k,y)=>["D","P","S"].includes(k)?`${k}:${y[0].id}`:`${k}:${y[1]}`,
   any(){ this.open(pick(["tw","cubes","we","be","op","ta","ro","fi","pic","D","ws","an","P","qd"],1)[0],true); },

@@ -181,3 +181,7 @@ main{overflow-x:clip}
 .bg{display:grid;grid-template-columns:repeat(5,1fr);gap:.4rem;max-width:26rem}.bg button{aspect-ratio:1;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700;padding:0;display:grid;place-items:center}.bg .on{background:var(--ok);border-color:var(--ok);color:var(--card)}.bg svg{width:1.5rem;height:1.5rem}
 select{width:100%;min-height:48px;font:inherit;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:.4rem .7rem}
 .kick+.phr,.kick+.q{margin-top:.6rem}
+
+nav.parts{display:grid;grid-template-columns:1fr 1fr;gap:.3rem;max-width:440px;margin:.7rem auto 0;width:calc(100% - 32px);padding:.3rem;background:var(--card);border:1px solid var(--line);border-radius:var(--r)}
+nav.parts a{display:grid;justify-items:center;padding:.4rem .3rem .45rem;border-radius:calc(var(--r) - 4px);text-decoration:none;color:var(--soft);line-height:1.25}
+nav.parts a span{font-size:.74rem;text-align:center}nav.parts a[aria-current=page]{background:var(--main);color:var(--on)}body.inlesson nav.parts{display:none}

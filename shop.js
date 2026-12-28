@@ -54,7 +54,7 @@ const Shop = {
   freeze(id){ if (!this.use("hw")) return; const miss = this.late(id) ? Math.round((new Date(dayKey())-new Date(this.due(id)))/864e5) : 0; S.hwx[id]=(S.hwx[id]||0)+7+miss; save(); toast(`Frozen! Send it by ${ruDate(this.due(id))}`); },
   goRest(){ if (this.resting() || !this.use("rest")) return; S.rest=addDays(7);
     Pals.keys.forEach(k=>{ const p=Pals.st(k); p.v=Pals.level(k); p.t=Math.max(Date.now(),p.t)+7*864e5; });
-    LESSONS.forEach(l=>{ if (lesDone(l.id)&&!S.spk[l.id]) S.hwx[l.id]=(S.hwx[l.id]||0)+7; }); save(); toast(`On holiday until ${ruDate(S.rest)}. Buone vacanze! 🤌🏻`,3500); },
+    LESSONS.forEach(l=>{ if (lesDone(l.id)&&!S.spk[l.id]) S.hwx[l.id]=(S.hwx[l.id]||0)+7; }); ["a","b"].filter(p=>p!==PART).forEach(p=>Object.entries(W[p].lessons||{}).forEach(([id,l])=>{ if (l.done&&!W[p].spk?.[id]) (W[p].hwx ||= {})[id]=(W[p].hwx[id]||0)+7; })); save(); toast(`On holiday until ${ruDate(S.rest)}. Buone vacanze! 🤌🏻`,3500); },
   skip(id){ const l=lessonById(id); sheet(`<h2>Skip lesson ${l.id}?</h2><p>«${esc(l.ru)}» will count, ${l.words.length} words go to review. You can come back to the lesson at any time.</p><div class="row"><button class="btn main" data-act="y">Skip</button><button class="btn" data-act="x">No, I'll do it</button></div>`,
     { x:closeSheet, y:()=>{ if (!this.use("skip")) return closeSheet(); const p=S.lessons[l.id] ||= { step:0 }; p.done=dayKey(); p.skipped=true; l.words.forEach(w=>srsAdd(w[0],l.id)); save(); Sync.soon(); closeSheet(); go("home"); toast("Skipped. The words are waiting in review",3500); } }); },
 
