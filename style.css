@@ -181,4 +181,3 @@ main{overflow-x:clip}
 .bg{display:grid;grid-template-columns:repeat(5,1fr);gap:.4rem;max-width:26rem}.bg button{aspect-ratio:1;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700;padding:0;display:grid;place-items:center}.bg .on{background:var(--ok);border-color:var(--ok);color:var(--card)}.bg svg{width:1.5rem;height:1.5rem}
 select{width:100%;min-height:48px;font:inherit;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:.4rem .7rem}
 .kick+.phr,.kick+.q{margin-top:.6rem}
-.viewbar{background:#7A1F4B;color:#fff;border-radius:12px;padding:.7rem 1rem;margin:.6rem 0;font-size:1rem}.viewbar .link{color:#fff}

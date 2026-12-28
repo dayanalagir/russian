@@ -7,6 +7,8 @@ window.CONFIG = {
 
   telegram: "hanzriguasha",             // ваш логин в Telegram без @
 
+  github: { owner:"dayanalagir", progress:"russian-progress", login:"russian-login" },  // закрытое хранилище прогресса и открытое с зашифрованными входами
+
   goalPerWeek: 4,                       // сколько дней занятий в неделю считаем целью
   minutes: 20,                          // длина одного занятия
   testTimer: true,                      // время на тестах; false убирает таймер

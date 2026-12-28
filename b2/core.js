@@ -59,14 +59,9 @@ async function unpack(code){
 }
 
 /* ---------- Хранилище GitHub (закрытый репозиторий) ---------- */
-/* Ключ Даяны (fedya-t-cloud) и ключ Феди (fedya-cloud) лежат отдельно: компьютер Даяны только читает прогресс и не может его затереть */
-const LS = k => { try { return localStorage.getItem(k); } catch(e){ return null; } };
-try { if (LS("fedya-t-pin") && LS("fedya-cloud") && !LS("fedya-t-cloud")) { localStorage.setItem("fedya-t-cloud", LS("fedya-cloud")); localStorage.removeItem("fedya-cloud"); } } catch(e){}
-const VIEW = !window.TEACHER && !new URLSearchParams(location.search).has("preview") && !!LS("fedya-t-cloud") && !LS("fedya-cloud");
 const Cloud = {
-  key: () => window.TEACHER||VIEW ? "fedya-t-cloud" : "fedya-cloud",
-  conf(){ try { return JSON.parse(LS(this.key())||"null"); } catch(e){ return null; } },
-  set(c){ c ? localStorage.setItem(this.key(), JSON.stringify(c)) : localStorage.removeItem(this.key()); },
+  conf(){ try { return JSON.parse(localStorage.getItem("fedya-cloud")||"null"); } catch(e){ return null; } },
+  set(c){ c ? localStorage.setItem("fedya-cloud", JSON.stringify(c)) : localStorage.removeItem("fedya-cloud"); },
   req(path, opt={}, accept="application/vnd.github+json"){
     const c = opt.conf || this.conf(); if (!c) return Promise.reject(new Error(RU?"нет настроек":"not set up"));
     return fetch(`https://api.github.com/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}${path}`, {
@@ -74,35 +69,25 @@ const Cloud = {
       headers:{ Accept:accept, Authorization:"Bearer "+c.token, "X-GitHub-Api-Version":"2022-11-28" }
     });
   },
-  async test(conf){ const r = await this.req("", {conf}); if (!r.ok) throw new Error(r.status===401 ? (RU?"Ключ не подошёл":"The key did not work") : r.status===404 ? (RU?"Репозиторий не найден или ключ не имеет к нему доступа":"Repository not found, or the key has no access to it") : (RU?"Ошибка ":"Error ")+r.status);
+  async test(conf){ const r = await this.req("", {conf}); if (!r.ok) throw new Error(r.status===401 ? (RU?"Ключ не подошёл":"Dayana needs to renew the access. Ask her for a new link.") : r.status===404 ? (RU?"Репозиторий не найден или ключ не имеет к нему доступа":"Repository not found, or the key has no access to it") : (RU?"Ошибка ":"Error ")+r.status);
     const j = await r.json(); if (!j.private) throw new Error(RU?"Репозиторий открытый. Сделайте его закрытым (Private), иначе ошибки и письма увидят все.":"The repository is public. It has to be private."); return true; },
   async getJSON(name){ const r = await this.req("/contents/"+name, {}, "application/vnd.github.raw+json"); if (r.status===404) return null; if (!r.ok) throw new Error((RU?"Ошибка ":"Error ")+r.status); return r.json(); },
   async sha(name){ const r = await this.req("/contents/"+name, {}, "application/vnd.github.object+json"); if (r.status===404) return undefined; if (!r.ok) throw new Error((RU?"Ошибка ":"Error ")+r.status); return (await r.json()).sha; },
-  /* known: какую версию файла мы видели. Если в хранилище уже другая, вернём null, и её сначала надо объединить с нашей */
-  async put(name, u8, again=true, known){
+  async put(name, u8, again=true){
     let s=""; for (let i=0;i<u8.length;i+=8192) s += String.fromCharCode(...u8.subarray(i,i+8192));
-    const sha = await this.sha(name); if (known!==undefined && sha && sha!==known) return null;
+    const sha = await this.sha(name);
     const r = await this.req("/contents/"+name, { method:"PUT", body: JSON.stringify({ message:"update "+name, content:btoa(s), sha }) });
-    if (r.status===409 && again) return this.put(name, u8, false, known);
-    if (!r.ok) throw new Error(r.status===403 ? (RU?"Ключ не разрешает запись. В правах ключа нужно Contents: Read and write":"The key does not allow writing. Ask Dayana") : (RU?"Ошибка ":"Error ")+r.status);
-    return (await r.json()).content?.sha || "";
+    if (r.status===409 && again) return this.put(name, u8, false);
+    if (!r.ok) throw new Error((RU?"Ошибка ":"Error ")+r.status);
   },
-  putJSON(name, o, known){ return this.put(name, new TextEncoder().encode(JSON.stringify(o)), true, known); }
+  /* запись поверх известной версии; false, если за это время записало другое устройство */
+  async save(name, o, sha){ const u8=new TextEncoder().encode(JSON.stringify(o)); let s=""; for (let i=0;i<u8.length;i+=8192) s += String.fromCharCode(...u8.subarray(i,i+8192));
+    const r = await this.req("/contents/"+name, { method:"PUT", body: JSON.stringify({ message:"update "+name, content:btoa(s), sha }) });
+    if (r.status===409||r.status===422) return false; if (!r.ok) throw new Error(r.status===401?(RU?"Ключ не подошёл":"Dayana needs to renew the access. Ask her for a new link."):(RU?"Ошибка ":"Error ")+r.status); return (await r.json()).content.sha; },
+  putJSON(name, o){ return this.put(name, new TextEncoder().encode(JSON.stringify(o))); }
 };
 
 function toast(html, ms=2600){
   let t = $("#toast"); if (!t) { t = document.createElement("div"); t.id="toast"; t.setAttribute("role","status"); document.body.append(t); }
   t.innerHTML = html; t.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(()=>t.classList.remove("on"), ms);
-}
-
-/* Объединить прогресс с двух устройств: ничего пройденного не теряем */
-function mergeState(a, b){
-  if (!b) return a; const e=o=>o.earned?.b||0, [x,y]=e(b)>e(a)||(e(b)===e(a)&&(b.ts||0)>(a.ts||0)) ? [b,a] : [a,b], out={ ...y, ...x }, keys=k=>new Set([...Object.keys(y[k]||{}),...Object.keys(x[k]||{})]);
-  const map=(k,better)=>{ out[k]={}; for (const i of keys(k)) { const p=x[k]?.[i], q=y[k]?.[i]; out[k][i]=p===undefined?q:q===undefined?p:better&&better(q,p)?q:p; } };
-  const further=(q,p)=>!!q.done!==!!p.done?!!q.done:(q.step||0)>(p.step||0);
-  map("lessons",further); map("tests",(q,p)=>(q.best||0)>(p.best||0)); map("srs",(q,p)=>(q.ok||0)+(q.bad||0)>(p.ok||0)+(p.bad||0)); map("calls",(q,p)=>q.ok&&!p.ok); map("spk",(q,p)=>q.ok&&!p.ok); ["phon","vid","reads","weeks"].forEach(k=>map(k));
-  out.days={}; for (const d of keys("days")) { const p=x.days?.[d], q=y.days?.[d]; out.days[d]=!p?q:!q?p:{ ...q, ...p, sec:Math.max(p.sec||0,q.sec||0), b:Math.max(p.b||0,q.b||0), act:[...new Set([...(q.act||[]),...(p.act||[])])] }; }
-  for (const k of ["notes","writ","msgs","tasks","coupons","custom","mist","owned","applied"]) { const seen=new Set(), id=o=>o&&o.id&&k!=="coupons"?o.id:JSON.stringify(o); out[k]=[...(y[k]||[]).filter(o=>!(x[k]||[]).some(z=>id(z)===id(o))),...(x[k]||[])].filter(o=>!seen.has(id(o))&&seen.add(id(o))); }
-  if (x.at&&y.at) out.at={ ...y.at, ...x.at, done:{ ...y.at.done, ...x.at.done } };
-  return out;
 }
