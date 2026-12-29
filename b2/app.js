@@ -31,7 +31,7 @@ look();
 const PACKS = {}; window.AUDIO_PACK = (id,o) => PACKS[id] = o;
 const AU = new Audio(); let playToken = 0;
 /* «@имя» — звук разделов, общих для обоих курсов: лежит рядом с первым */
-const loadPack = id => PACKS[id.replace("@","")] ? Promise.resolve() : new Promise((ok,no)=>{ const s=document.createElement("script"); s.src=id[0]==="@" ? `${window.LEVEL==="b"?"../":""}audio/${id.slice(1)}.js?v=5` : `audio/${id}.js?v=5`; s.onload=ok; s.onerror=()=>{ s.remove(); no(); }; document.head.append(s); });
+const loadPack = id => PACKS[id.replace("@","")] ? Promise.resolve() : new Promise((ok,no)=>{ const s=document.createElement("script"); s.src=id[0]==="@" ? `${window.LEVEL==="b"?"../":""}audio/${id.slice(1)}.js?v=6` : `audio/${id}.js?v=6`; s.onload=ok; s.onerror=()=>{ s.remove(); no(); }; document.head.append(s); });
 const aKey = (t,m) => (m?"m|":"") + low(t).replace(/’/g,"'").trim();
 function findAudio(k){ for (const p in PACKS) if (PACKS[p][k]) return PACKS[p][k]; }
 async function say(text, {m=false, slow=S.slow}={}){
@@ -264,6 +264,7 @@ PAGES.home = () => {
   ${hw.length?`<section class="card"><h3>Homework: speaking</h3>${hw.map(x=>`<div class="hw"><span><b>${esc(x.t)}</b><br><span class="small soft">${esc(x.sp.p)}</span><br><span class="small ${Shop.late(x.id)?"badt":"soft"}">${Shop.late(x.id)?"The deadline has passed, but it still counts: +5 instead of +15":`Send by ${ruDate(Shop.due(x.id))}`}</span></span>${Shop.n("hw")?`<button class="link" data-act="hwfr" data-id="${x.id}">Freeze for 7 days · you have ${Shop.n("hw")}</button>`:""}<span class="row"><button class="btn" data-act="hw" data-id="${x.id}">Open</button><button class="btn" data-act="hwok" data-id="${x.id}">${ICON.check} Done</button></span></div>`).join("")}</section>`:""}</div><div class="mods">
   <p class="small soft">Forgot something from A1 or A2? <a class="link" href="../" data-part="a">The first course</a> is still there, with your progress.</p>
   ${Learn.homePhon()}
+  ${Street.mod()}
   ${COURSE.map(m=>{ const t="m"+m.id, tOk=S.tests[t], cl=S.calls[t], md=PREVIEW||modDone(m); const ex=m.id===6?"mid":m.id===12?"final":null;
     return `<section class="mod"><h2 lang="ru">${m.id}. ${esc(m.title)}</h2><p class="soft">${esc(m.sub.split(" · ")[0])}</p>
     ${m.lessons.map(l2=>{ const d=lesDone(l2.id), o=opened(l2); return `<button class="les ${d?"done":o?"now":""}" ${o?"":"disabled"} data-go="lesson" data-arg="${l2.id}"><span class="n">${d?ICON.check:o?l2.id:ICON.lock}</span><span><b lang="ru">${esc(l2.t)}</b><span class="small soft">${esc(l2.ru)}</span></span></button>`; }).join("")}
@@ -482,7 +483,8 @@ PAGES.pack = id => { const m=COURSE[id-1], P=PK[id], all=()=>P.words.every(w=>S.
   page(`<div class="stack"><button class="link" data-tab="home">To lessons</button><p class="kick">Module ${m.id}. ${esc(m.title)}</p><h1>Extra words</h1><p>Listen and repeat. Then send them to review: they'll come back in small portions.</p><div>${P.words.map(w=>`<div class="dict">${sayBtn(w[0])}<button data-act="w" data-k="${esc(low(w[0]))}"><b>${esc(w[0])}</b> <span class="ipa small">[${w[1]}]</span><br><span class="soft">${esc(w[2])}</span></button></div>`).join("")}</div></div>`,{ w:b=>dictSheet(b.dataset.k) });
   foot(all()?"Practise · Esercitati":"Learn these words · Impara",()=>{ const first=!all(); P.words.forEach((w,i)=>{ const k=low(w[0]); if (!S.srs[k]) { srsAdd(k,0); S.srs[k].due=addDays(1+(i/6|0)); } }); save(); lessonShell(0,1,()=>go("home")); const p=shuffle(P.words); quiz([{k:"m",pairs:p.slice(0,5).map(x=>[x[0],x[2]]),l:0,label:"Word pairs"},{k:"m",pairs:p.slice(5,10).map(x=>[x[0],x[2]]),l:0,label:"Word pairs"},...p.slice(10,16).map((x,i)=>wordItem(x,P,i%2?"r":"a"))],{ title:"Extra words", done:()=>{ if (first) earn(15); activity("Extra words, module "+m.id); save(); toast(first?`+15 ${COIN_B}`:"Молодец!"); go("home"); } }); },"","care"); };
 PAGES.gym = () => Gym.page();
-Object.assign(PAGES,{ memory:m=>Memory.page(m), map:()=>Explain.map(), rule:id=>Explain.drill(+id), quest:id=>Quest.page(id), talk:()=>Talk.page(), role:id=>Talk.role(id), sit:i=>Talk.sit(i), guests:()=>Talk.guests(), guest:id=>Talk.guest(id), take:id=>Clinic.page(id), dare:()=>{ Tip.dare(); }, mic:()=>Mic.page(), fun:()=>Fun.page(), serial:n=>Fun.serial(n), space:i=>Fun.space(i), cook:i=>Fun.cook(i), riddle:()=>Fun.riddle(), rumour:()=>Fun.rumour(), race:()=>Play.race(), rain:()=>Play.rain(), pairs:()=>Play.pairs(), radio:()=>Radio.page(), ink:i=>i!==undefined&&i!==""?Ink.open(i):Ink.list(), diary:()=>Diary.page(), stars:()=>Stars.page() });
+Object.assign(PAGES,{ street:id=>Street.page(id), memory:m=>Memory.page(m), map:()=>Explain.map(), rule:id=>Explain.drill(+id), quest:id=>Quest.page(id), talk:()=>Talk.page(), role:id=>Talk.role(id), sit:i=>Talk.sit(i), guests:()=>Talk.guests(), guest:id=>Talk.guest(id), take:id=>Clinic.page(id), dare:()=>{ Tip.dare(); }, mic:()=>Mic.page(), fun:()=>Fun.page(), serial:n=>Fun.serial(n), space:i=>Fun.space(i), cook:i=>Fun.cook(i), riddle:()=>Fun.riddle(), rumour:()=>Fun.rumour(), race:()=>Play.race(), rain:()=>Play.rain(), pairs:()=>Play.pairs(), radio:()=>Radio.page(), ink:i=>i!==undefined&&i!==""?Ink.open(i):Ink.list(), diary:()=>Diary.page(), stars:()=>Stars.page() });
+Street.reg();
 PAGES.atelier = () => Atelier.page();
 PAGES.reads = () => Reads.list();
 PAGES.read = id => Reads.open(id);

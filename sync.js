@@ -1,7 +1,7 @@
 /* Один прогресс на всех устройствах Феди. Хранится в закрытом репозитории Даяны, этот браузер держит свою копию. */
 const FILE_P = "all.json", FILE_F = "feedback.json", PART = window.LEVEL==="b" ? "b" : "a";
 /* Общее для обеих вкладок: кошелёк, магазин, команда, подарки, настройки, дни занятий. Остальное (уроки, слова, тесты) у каждой вкладки своё. */
-const COMMON = ["created","goal","mins","days","coins","earned","owned","pals","sup","milk","caught","wear","inv","off","set","boost","rest","coupons","applied","msgs","weeks","theme","dark","noacc","fs","brk","calm","slow","remind","at","tasks","synced","qst","sit","gst","cl","ser","rid","tips","tip","dar","ach","best","spc","cook","ink","qru","memT","rad","font","air","nohost"];
+const COMMON = ["created","goal","mins","days","coins","earned","owned","pals","sup","milk","caught","wear","inv","off","set","boost","rest","coupons","applied","msgs","weeks","theme","dark","noacc","fs","brk","calm","slow","remind","at","tasks","synced","qst","sit","gst","cl","ser","rid","tips","tip","dar","ach","best","spc","cook","ink","qru","memT","rad","font","air","nohost","str"];
 const pickC = s => Object.fromEntries(COMMON.filter(k=>s[k]!==undefined).map(k=>[k,s[k]])), pickP = s => Object.fromEntries(Object.entries(s).filter(([k])=>!COMMON.includes(k)));
 let W = null;                                                                   /* { c: общее, a: A1–A2, b: B1–B2 } */
 const empty = () => ({ c:pickC(fresh()), a:pickP(fresh()), b:pickP(fresh()) });

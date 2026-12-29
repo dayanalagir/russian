@@ -1,5 +1,5 @@
 /* Комната и герои: объёмные рисунки слоями. Картинки лежат в img/, положение вещей — в imgmeta.js */
-const IMG = window.LEVEL==="b" ? "../img/" : "img/", IV = "?v=8";
+const IMG = window.LEVEL==="b" ? "../img/" : "img/", IV = "?v=9";
 const pim = (n, cls="") => `<img src="${IMG}por/${n}.webp${IV}" alt="" loading="lazy" decoding="async" class="${cls}">`;
 const Who = {
   /* имя, мужчина ли (для голоса) */

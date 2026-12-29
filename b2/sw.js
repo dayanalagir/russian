@@ -1,5 +1,5 @@
 /* Чтобы сайт открывался и без интернета. Меняете файлы на GitHub — обновится само при следующем входе. */
-const C = "b2-v8";
+const C = "b2-v9";
 self.addEventListener("install", e => self.skipWaiting());
 self.addEventListener("activate", e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith("b2-") && x !== C).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener("fetch", e => {
