@@ -1,5 +1,5 @@
 /* Shop · Bottega. b — цена в нейтрино, z — в 🤌🏻. Цены и названия можно менять.
-   at — какой кусок комнаты показать на картинке: левый край, верх, ширина. */
+   Картинка товара вырезается из комнаты сама. */
 window.SHOP = {
   help: [
     { id:"hw",    b:40, name:"Homework freezer", about:"Adds 7 days to one speaking homework. Switch it on next to the homework" },
@@ -11,23 +11,23 @@ window.SHOP = {
     { id:"skip",  z:3,  name:"Skip a lesson", about:"The lesson counts, its words go to review. Used on the home page" }
   ],
   items: [
-    { id:"cactus",  b:35,  name:"Cactus, the only plant that survives you", at:[20,140,110] },
-    { id:"moka",    b:45,  name:"Moka pot", about:"For emergencies, i.e. mornings", at:[540,240,95] },
-    { id:"donkey",  b:60,  name:"The prince's donkey", about:"From Basel. A sensitive animal", at:[226,372,130] },
-    { id:"lamp",    b:60,  name:"Lamp for night shifts", at:[300,0,140] },
-    { id:"matr",    b:65,  name:"Matryoshkas", about:"A model of the nucleus, says Grandma", at:[84,150,120] },
-    { id:"clock",   b:70,  name:"Pendulum clock", about:"Always half past eighth", at:[310,160,110] },
-    { id:"rug",     b:70,  name:"Rug with a star", at:[40,360,500,120] },
-    { id:"racer",   b:80,  name:"Red racer on the embankment", about:"Би-би! It parks outside your window", at:[170,120,170] },
-    { id:"lights",  b:80,  name:"Garland", at:[180,0,280] },
-    { id:"curtain", b:90,  name:"Theatre curtains", at:[5,10,360,230] },
-    { id:"web",     b:100, name:"Spider intern", about:"Monocle, pointed hat, eight legs, two diplomas", at:[530,0,110] },
-    { id:"samovar", b:110, name:"Samovar", at:[366,350,112] },
-    { id:"shelf",   b:130, name:"Complete Dostoevsky", about:"Eight kilos of conscience", at:[520,170,120,160] },
-    { id:"globe",   b:80,  name:"Star globe", need:"shelf", at:[545,120,95] },
-    { id:"disco",   b:150, name:"Disco ball", about:"The cat insisted", at:[395,0,150] },
-    { id:"detector",b:170, name:"Baikal optical module", about:"One of thousands on the bottom of the lake", at:[510,370,120] },
-    { id:"galina",  b:200, name:"Galina the mouse", about:"Tap her and she says a Russian phrase from your lessons", at:[322,400,100] }
+    { id:"cactus",  b:35,  name:"Cactus, the only plant that survives you" },
+    { id:"moka",    b:45,  name:"Moka pot", about:"For emergencies, i.e. mornings" },
+    { id:"donkey",  b:60,  name:"The prince's donkey", about:"From Basel. A sensitive animal" },
+    { id:"lamp",    b:60,  name:"Lamp for night shifts" },
+    { id:"matr",    b:65,  name:"Matryoshkas", about:"A model of the nucleus, says Grandma" },
+    { id:"clock",   b:70,  name:"Pendulum clock", about:"Always half past eighth" },
+    { id:"rug",     b:70,  name:"Rug with a star" },
+    { id:"racer",   b:80,  name:"Red racer", about:"Би-би! It parks right on the parquet" },
+    { id:"lights",  b:80,  name:"Garland" },
+    { id:"curtain", b:90,  name:"Theatre curtains" },
+    { id:"web",     b:100, name:"Spider intern", about:"Monocle, pointed hat, eight legs, two diplomas" },
+    { id:"samovar", b:110, name:"Samovar" },
+    { id:"shelf",   b:130, name:"Complete Dostoevsky", about:"Eight kilos of conscience" },
+    { id:"globe",   b:80,  name:"Star globe", need:"shelf" },
+    { id:"disco",   b:150, name:"Disco ball", about:"The cat insisted" },
+    { id:"detector",b:170, name:"Baikal optical module", about:"One of thousands on the bottom of the lake" },
+    { id:"galina",  b:200, name:"Galina the mouse", about:"Tap her and she says a Russian phrase from your lessons" }
   ],
   colors: [
     ["wall","Walls",[["ochre","Petersburg yellow",0],["blue","Neva blue",40],["mint","Winter Palace mint",40],["rose","Stroganov pink",40],["deep","Deep space",60],["stripe","Old hotel",90],["stars","Starry night",90]]],
@@ -59,15 +59,15 @@ const Shop = {
     { x:closeSheet, y:()=>{ if (!this.use("skip")) return closeSheet(); const p=S.lessons[l.id] ||= { step:0 }; p.done=dayKey(); p.skipped=true; l.words.forEach(w=>srsAdd(w[0],l.id)); save(); Sync.soon(); closeSheet(); go("home"); toast("Skipped. The words are waiting in review",3500); } }); },
 
   /* Картинка товара: кусочек вашей комнаты с этой вещью */
-  view(o, at){ const [x,y,w,h=w*.75]=at||[0,0,640,480]; return `<div class="shot" aria-hidden="true">${room({ lite:true, vb:`${x} ${y} ${w} ${h}`, ...o })}</div>`; },
+  view(o, n, pad){ return `<div class="shot" aria-hidden="true">${room({ lite:true, crop:n?frame(n,pad):[0,0,100], ...o })}</div>`; },
   btn(x, act, id, label){ return `<button class="btn" data-act="${act}" data-id="${id}" ${this.can(x)?"":"disabled"}>${label||this.price(x)}</button>`; },
   card: (pic,name,about,btn) => `<div class="card good">${pic}<b>${esc(name)}</b>${about?`<span class="small soft">${esc(about)}</span>`:""}${btn}</div>`,
   page(){ tab="cab"; shell(); const T=this.tab, W=SHOP; let h="";
     if (T==="help") h=`${this.resting()?`<div class="card"><b>You are on holiday until ${ruDate(S.rest)}.</b><br><span class="soft">The team is fed, deadlines have moved.</span></div>`:""}${S.boost?'<div class="card"><b>Double neutrinos are on.</b><br><span class="soft">They work in the next new lesson.</span></div>':""}<div class="goods">${W.help.map(x=>this.card("",x.name,x.about,`${this.n(x.id)?`<span class="have">You have: ${this.n(x.id)}</span>${x.on?`<button class="btn main" data-act="on" data-id="${x.id}" ${(x.id==="x2"&&S.boost)||(x.id==="rest"&&this.resting())?"disabled":""}>${x.on}</button>`:""}`:""}${this.btn(x,"help",x.id)}`)).join("")}</div>
       <div class="card stack"><h3>Exchange · Cambio</h3><div class="row"><button class="btn" data-act="ex" ${S.coins.b>=150?"":"disabled"}>150 ${COIN_B} for 1 ${COIN_Z}</button><button class="btn" data-act="ex2" ${S.coins.z?"":"disabled"}>1 ${COIN_Z} for 120 ${COIN_B}</button></div></div>`;
-    if (T==="room") h=`<p class="soft">Tap a picture to try the thing in your office.</p><div class="goods sm">${W.items.map(x=>this.card(`<button class="try" data-act="try" data-id="${x.id}" aria-label="Try: ${esc(x.name)}">${this.view({ own:[x.id,...(x.need?[x.need]:[])] },x.at)}</button>`,x.name,x.about||(x.need&&!this.own(x.need)?"Stands on the bookcase":""),this.own(x.id)?`<button class="btn" data-act="hide" data-id="${x.id}">${S.off.includes(x.id)?"Put back":"Hide"}</button>`:x.need&&!this.own(x.need)?'<button class="btn" disabled>Bookcase first</button>':this.btn(x,"item",x.id))).join("")}</div>`;
-    if (T==="color") h=W.colors.map(([slot,title,list])=>`<h2>${title}</h2><div class="goods sm">${list.map(([v,n,b])=>{ const id=slot+":"+v, on=(S.set[slot]||list[0][0])===v, at={wall:[330,190,250],chair:[10,270,220],floor:[250,340,180],view:[24,24,322,206]}[slot]; return this.card(`<button class="try" data-act="tryc" data-slot="${slot}" data-id="${v}" aria-label="Try: ${title}, ${n}">${this.view({ own:slot==="floor"?[]:[], set:{ ...S.set, [slot]:v } },at)}</button>`,n,"",on?'<button class="btn" disabled>Chosen</button>':!b||this.own(id)?`<button class="btn" data-act="set" data-slot="${slot}" data-id="${v}">Choose</button>`:`<button class="btn" data-act="color" data-slot="${slot}" data-id="${v}" ${S.coins.b>=b?"":"disabled"}>${b} ${COIN_B}</button>`); }).join("")}</div>`).join("")+`<h2>The whole site</h2><div class="goods sm">${W.themes.map(([v,n,b])=>this.card("",n,"",this.own(v)?`<button class="btn" data-act="theme" data-id="${v}">${S.theme===v?"Switch off":"Switch on"}</button>`:this.btn({b},"buytheme",v))).join("")}</div>`;
-    if (T==="pals") h=`<p class="soft">Behemoth says clothes don't matter. He has tried on everything twice.</p><div class="goods sm">${W.wear.map(([v,n,b])=>this.card(`<div class="shot dogshot" aria-hidden="true"><svg viewBox="-80 -150 160 160">${ART.cat(3,v)}</svg></div>`,n,"",this.own(v)?`<button class="btn" data-act="wear" data-id="${v}">${S.wear===v?"Take off":"Put on"}</button>`:this.btn({b},"buywear",v))).join("")}</div>`;
+    if (T==="room") h=`<p class="soft">Tap a picture to try the thing in your office.</p><div class="goods sm">${W.items.map(x=>this.card(`<button class="try" data-act="try" data-id="${x.id}" aria-label="Try: ${esc(x.name)}">${this.view({ own:[x.id,...(x.need?[x.need]:[])] },x.id)}</button>`,x.name,x.about||(x.need&&!this.own(x.need)?"Stands on the bookcase":""),this.own(x.id)?`<button class="btn" data-act="hide" data-id="${x.id}">${S.off.includes(x.id)?"Put back":"Hide"}</button>`:x.need&&!this.own(x.need)?'<button class="btn" disabled>Bookcase first</button>':this.btn(x,"item",x.id))).join("")}</div>`;
+    if (T==="color") h=W.colors.map(([slot,title,list])=>`<h2>${title}</h2><div class="goods sm">${list.map(([v,n,b])=>{ const id=slot+":"+v, on=(S.set[slot]||list[0][0])===v, at={wall:"clock",chair:"chair_"+v,floor:"rug",view:"cactus"}[slot]; return this.card(`<button class="try" data-act="tryc" data-slot="${slot}" data-id="${v}" aria-label="Try: ${title}, ${n}">${this.view({ own:slot==="floor"?[]:[], set:{ ...S.set, [slot]:v } },at,slot==="view"?4:1.3)}</button>`,n,"",on?'<button class="btn" disabled>Chosen</button>':!b||this.own(id)?`<button class="btn" data-act="set" data-slot="${slot}" data-id="${v}">Choose</button>`:`<button class="btn" data-act="color" data-slot="${slot}" data-id="${v}" ${S.coins.b>=b?"":"disabled"}>${b} ${COIN_B}</button>`); }).join("")}</div>`).join("")+`<h2>The whole site</h2><div class="goods sm">${W.themes.map(([v,n,b])=>this.card("",n,"",this.own(v)?`<button class="btn" data-act="theme" data-id="${v}">${S.theme===v?"Switch off":"Switch on"}</button>`:this.btn({b},"buytheme",v))).join("")}</div>`;
+    if (T==="pals") h=`<p class="soft">Behemoth says clothes don't matter. He has tried on everything twice.</p><div class="goods sm">${W.wear.map(([v,n,b])=>this.card(`<div class="shot dogshot" aria-hidden="true">${pim(`cat_3_${v}`)}</div>`,n,"",this.own(v)?`<button class="btn" data-act="wear" data-id="${v}">${S.wear===v?"Take off":"Put on"}</button>`:this.btn({b},"buywear",v))).join("")}</div>`;
     if (T==="gift") h=`<p class="soft">Real things from a real Dayana. You earn 🤌🏻 for tests, calls and the weekly goal.</p><div class="goods">${CFG.coupons.map(c=>this.card("",c.name,c.about,this.btn(c,"cp",c.id))).join("")}</div>${S.coupons.length?`<h2>My coupons</h2><div>${S.coupons.map(c=>`<div class="row between dict"><span><b>${esc(c.name)}</b><br><span class="small soft">Bought ${ruDate(c.d)}</span></span>${c.used?'<span class="soft">Used</span>':`<button class="btn" data-act="used" data-id="${c.id}">Used</button>`}</div>`).join("")}</div>`:""}`;
     const re=()=>{ const y=scrollY; this.page(); scrollTo(0,y); }, show=(t)=>sheet(`<h2>${esc(t)}</h2><div class="room" style="margin:1rem 0">${room()}</div><button class="btn main wide" data-act="x">Perfetto</button>`,{ x(){ closeSheet(); re(); } });
     const buyItem=x=>{ if (this.own(x.id)||!this.pay(x)) return; S.owned.push(x.id); save(); show(x.name+": now in the office"); };
