@@ -4,14 +4,14 @@ window.LOVE = {
   day: [
     "B-level, Fedya. From here on, mistakes are called style.",
     "If you were a verb, you'd be perfective. Ce l'hai fatta, and it stays done.",
-    "Today, one brave sentence with чтобы. Just one. Then tea.",
-    "Кто-нибудь must rest today. I suggest you.",
+    "Today, one brave sentence with что́бы. Just one. Then tea.",
+    "Кто́-нибудь must rest today. I suggest you.",
     "You read a participle yesterday and nobody died. Avanti!",
     "Feffe, did you eat? Not coffee. Food. With a fork.",
     "Fedya, five minutes today is enough. The neutrinos waited 13 billion years, they can wait for you.",
     "Io credo in te. Anche nel tuo genitivo plurale. 🤌🏻",
     "Your accent is charming. Keep it, just add the endings.",
-    "Фёдор Антонович, вы молодец. That's official, I even used the patronymic.",
+    "Фёдор Анто́нович, вы молоде́ц. That's official, I even used the patronymic.",
     "If a case makes you sad, remember: Latin had them too and you survived.",
     "You study particles that nobody can see. You can handle a soft sign.",
     "Bevi un po' d'acqua. Then open the lesson.",
@@ -21,9 +21,9 @@ window.LOVE = {
     "Come stai? If you're tired, just listen to a dialogue with your eyes closed."
   ],
   done: [
-    "Молодец! I'm proud of you. Now stand up and shake your arms.",
+    "Молоде́ц! I'm proud of you. Now stand up and shake your arms.",
     "Bravissimo, Feffe! 🤌🏻 Tell me about it on our next call.",
-    "One more lesson and one less excuse. Горжусь!",
+    "One more lesson and one less excuse. Горжу́сь!",
     "Dostoevsky would have written this lesson in one night. You did it sober and on time.",
     "Grandma is ringing her bell in your honour."
   ],
@@ -32,21 +32,21 @@ window.LOVE = {
     "Hai mangiato? If not, food first, Russian after.",
     "Water. A glass. Now. The cat is watching.",
     "Shoulders down. Jaw loose. Hands free, you'll need them to talk. 🤌🏻",
-    "Look out of the window. That thing is called улица. You could go there.",
+    "Look out of the window. That thing is called у́лица. You could go there.",
     "Are your feet warm? Grandma asks. It's not really a question."
   ],
-  late: "Fedya, it's late. I know, the stars. But sleep is also science. Lesson tomorrow. Спокойной ночи!"
+  late: "Fedya, it's late. I know, the stars. But sleep is also science. Lesson tomorrow. Споко́йной но́чи!"
 };
 /* Русская поддержка с озвучкой */
 window.CHEER = [
-  ["Ты молодец!","Well done! · Bravo!"],
-  ["У тебя всё получится.","You can do it. · Ce la farai."],
-  ["Каждое слово — это шаг.","Every word is a step. · Ogni parola è un passo."],
-  ["Не торопись, всё хорошо.","Take your time, all is well. · Con calma, va tutto bene."],
-  ["Большая голова, большой талант!","A big head, a big talent! · Testa grossa, gran talento!"],
-  ["Ошибки — это нормально.","Mistakes are normal. · Sbagliare è normale."],
-  ["Мы очень тобой гордимся.","We are very proud of you. · Siamo molto fieri di te."],
-  ["Ты говоришь всё лучше и лучше.","You speak better and better. · Parli sempre meglio."]
+  ["Ты молоде́ц!","Well done! · Bravo!"],
+  ["У тебя́ всё полу́чится.","You can do it. · Ce la farai."],
+  ["Ка́ждое сло́во — э́то шаг.","Every word is a step. · Ogni parola è un passo."],
+  ["Не торопи́сь, всё хорошо́.","Take your time, all is well. · Con calma, va tutto bene."],
+  ["Больша́я голова́, большо́й тала́нт!","A big head, a big talent! · Testa grossa, gran talento!"],
+  ["Оши́бки — э́то норма́льно.","Mistakes are normal. · Sbagliare è normale."],
+  ["Мы о́чень тобо́й горди́мся.","We are very proud of you. · Siamo molto fieri di te."],
+  ["Ты говори́шь всё лу́чше и лу́чше.","You speak better and better. · Parli sempre meglio."]
 ];
 /* Итальянские аффирмации, голос итальянский */
 window.AFFIRM = [
@@ -88,7 +88,7 @@ const Care = {
     $("#chrome").innerHTML = ""; const late = new Date().getHours()>=23 || new Date().getHours()<5;
     page(`<div class="stack"><p class="kick">Before we start · Prima di cominciare</p><h1>Hai mangiato?</h1>${this.note(late?LOVE.late:"Fedya, check that you're all right. The lesson can wait, lunch can't.")}<div class="cozy">${it.map(x=>`<button class="opt" data-act="c" aria-pressed="false"><i>${ICON.check}</i>${x}</button>`).join("")}</div></div>`,
       { c(b){ const on = b.classList.toggle("ok"); b.setAttribute("aria-pressed",on); if ($$(".cozy .ok").length===it.length && !t.cozyAll) { t.cozyAll=1; earn(5); toast(`Perfetto! Grandma nods. +5 ${COIN_B}`); } } });
-    foot("Поехали! · Andiamo!", go, "", "care");
+    foot("Пое́хали! · Andiamo!", go, "", "care");
   },
   long:false, turn:0,
   /* Виды пауз идут по очереди */
@@ -107,7 +107,7 @@ const Care = {
     this.sec = 0; stopAll(); const b=this.BREAKS[this.turn++ % this.BREAKS.length];
     page(`<div class="stack"><p class="kick">Pausa · ${b[1]}</p><h1>${b[0]}</h1><p>One minute. You don't need to look at the screen: a soft sound marks each step.</p>${this.note(this.any(LOVE.brk))}<button class="btn wide" data-act="p3">I need longer: 3 minutes</button></div>`,{ p3:()=>{ go(); this.pause(3); } });
     foot("One minute · Un minuto", () => this.steps(b[2],go), "", "care");
-    $("#foot>div").insertAdjacentHTML("beforeend",'<button class="skip" id="later">Not now, дальше</button>'); $("#later").onclick = go;
+    $("#foot>div").insertAdjacentHTML("beforeend",'<button class="skip" id="later">Not now, да́льше</button>'); $("#later").onclick = go;
   },
   steps(st, go){
     let i = -1, left = 0, tm; const stop = () => clearInterval(tm);

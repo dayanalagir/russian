@@ -1,22 +1,22 @@
 /* Команда кабинета: бабушка, князь Мышкин, кот Бегемот и телескоп.
    Фразы можно менять: каждая в кавычках, через запятую. ok — всё хорошо, low — скучает, sad — грустит, give — после заботы. */
 window.PALS = {
-  gran: { names:["Grandma","La nonna","Бабушка"], who:"gives oat milk", need:"oats", stock:"Oats", act:"Milk Grandma", en:["Федя, ты ел?","Fedya, have you eaten? · Fedya, hai mangiato?"],
+  gran: { names:["Grandma","La nonna","Ба́бушка"], who:"gives oat milk", need:"oats", stock:"Oats", act:"Milk Grandma", en:["Фе́дя, ты ел?","Fedya, have you eaten? · Fedya, hai mangiato?"],
     ok:["Moo! The bucket is full and so is my heart.","I am a hundred years old and I feel twenty-five. It's the oats.","You look thin. No, don't argue. Everyone who argues looks thin.","Nonna approves. Put on your socks."],
     low:["The udder of kindness is running low. A lesson, and we milk again.","I rang my little bell. Nobody came. I rang it louder.","No oats, no milk. It's not cruelty, it's agriculture."],
     sad:["I'm not offended. I'm just sitting here in the dark. With my bell.","Come and sit with me for five minutes. I've kept the porridge warm."],
     give:["Му-у! Fresh oat milk, still warm! No cow was involved.","Ecco il latte d'avena! Piano, non tutto insieme! 🤌🏻","One litre! A new record for my age!"] },
-  mysh: { names:["Prince Myshkin","Князь Мышкин","Il principe"], who:"kind, slightly cold", need:"tea", stock:"Tea", act:"Pour some tea", en:["Я ужасно люблю ослов.","I am terribly fond of donkeys. · Amo terribilmente gli asini."],
+  mysh: { names:["Prince Myshkin","Князь Мы́шкин","Il principe"], who:"kind, slightly cold", need:"tea", stock:"Tea", act:"Pour some tea", en:["Я ужа́сно люблю́ осло́в.","I am terribly fond of donkeys. · Amo terribilmente gli asini."],
     ok:["You conjugate so sincerely. I am deeply moved.","I told a stranger on the train about you. He cried a little.","Mistakes don't frighten me. I have made all of them in society.","I was just thinking about a donkey in Basel. You have the same good ears."],
     low:["I'm quite all right. My cloak is thin, but my thoughts are warm.","If it isn't too much trouble, a little tea. Only if there is a lesson anyway."],
     sad:["I have been looking out of the window. The Neva is grey today. Will you come?","I am not reproaching you. I couldn't, even if I tried."],
     give:["Tea! How good people are, really!","Thank you. Now I shall be happy for three days at least."] },
-  cat: { names:["Behemoth","Бегемот","Il gatto"], who:"vegan since Tuesday", need:"hummus", stock:"Hummus", act:"Serve hummus", en:["Я веган, но я об этом не говорю. Почти.","I'm vegan, but I don't talk about it. Almost. · Sono vegano, ma non ne parlo. Quasi."],
+  cat: { names:["Behemoth","Бегемо́т","Il gatto"], who:"vegan since Tuesday", need:"hummus", stock:"Hummus", act:"Serve hummus", en:["Я вега́н, но я об э́том не говорю́. Почти́.","I'm vegan, but I don't talk about it. Almost. · Sono vegano, ma non ne parlo. Quasi."],
     ok:["How do you know a cat is vegan? Don't worry, he'll tell you.","I looked at a sausage today. We both looked away.","I let the mouse go. We discussed ethics. Her name is Galina.","I am not fat. I am a gravitational anomaly."],
     low:["The bowl contains a vacuum. An excellent vacuum. Still a vacuum.","I am one skipped lesson away from cheese. Think about it.","A chickpea. My kingdom for a chickpea."],
     sad:["I have written my will. You get the bowl.","Even the black hole at the centre of the galaxy is better fed."],
     give:["Hummus! At last, a civilised household!","Mmm. Tastes like moral superiority. 🤌🏻","I shall mention you in my memoirs. Favourably."] },
-  scope: { names:["The telescope"], who:"", en:["Я скучаю по тебе!","I miss you! · Mi manchi!"],
+  scope: { names:["The telescope"], who:"", en:["Я скуча́ю по тебе́!","I miss you! · Mi manchi!"],
     ok:["Boo-hoo! Everyone looks through me and nobody looks at me! Sit down!","Sixty billion neutrinos per second pass through every square centimetre of me, and I still feel empty.","I can see Andromeda. I can't see you studying.","My lens is wet. It's not dew."],
     sad:["You were gone so long that a star moved. Sit down, one word is enough to start.","I kept your chair free. The cat sat on it, but spiritually it is free."] }
 };

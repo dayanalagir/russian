@@ -87,7 +87,7 @@ const Cloud = {
   putJSON(name, o){ return this.put(name, new TextEncoder().encode(JSON.stringify(o))); }
 };
 
-function toast(html, ms=2600){
+function toast(html, ms=2600){ if (NOACC) html=plain(html);
   let t = $("#toast"); if (!t) { t = document.createElement("div"); t.id="toast"; t.setAttribute("role","status"); document.body.append(t); }
   t.innerHTML = html; t.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(()=>t.classList.remove("on"), ms);
 }
