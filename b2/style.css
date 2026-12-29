@@ -224,5 +224,6 @@ nav.parts a span{font-size:.74rem;text-align:center}nav.parts a[aria-current=pag
 .skyc svg{height:auto}.skips{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:.5rem}.skips .skip{padding:.3rem .5rem;line-height:1.25;font-size:.92rem}
 #rm{filter:brightness(1.9)}
 .hot5{display:inline-block;font-size:.95rem;letter-spacing:.05em;color:var(--soft)}.opts.two2{grid-template-columns:1fr 1fr;display:grid}.says .line.bub{display:flex;border-bottom:1px solid var(--line)}.says .line.bub.on{outline:2px solid var(--gold)}.mod .n{font-size:.9rem}
+.rin .hot,.rin img,.rin .dots,.rin .snow{pointer-events:none}.rin .hit{position:absolute;inset:0;pointer-events:auto;cursor:pointer}.rin .hit.in{inset:22%}
 
 .cz{font-size:1.12em;line-height:2.1}.gap{display:inline-block;min-width:3.2em;text-align:center;font-style:normal;border-bottom:3px solid var(--line);color:var(--soft)}.gap.now{border-color:var(--gold);color:var(--gold);font-weight:700}.row3{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:.6rem}.row3 .opt{text-align:center;padding:.5rem .3rem;font-size:.95em;overflow-wrap:anywhere}
