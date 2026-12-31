@@ -31,7 +31,7 @@ look();
 const PACKS = {}; window.AUDIO_PACK = (id,o) => PACKS[id] = o;
 const AU = new Audio(); let playToken = 0;
 /* «@имя» — звук разделов, общих для обоих курсов: лежит рядом с первым */
-const loadPack = id => PACKS[id.replace("@","")] ? Promise.resolve() : new Promise((ok,no)=>{ const s=document.createElement("script"); s.src=id[0]==="@" ? `${window.LEVEL==="b"?"../":""}audio/${id.slice(1)}.js?v=10` : `audio/${id}.js?v=10`; s.onload=ok; s.onerror=()=>{ s.remove(); no(); }; document.head.append(s); });
+const loadPack = id => PACKS[id.replace("@","")] ? Promise.resolve() : new Promise((ok,no)=>{ const s=document.createElement("script"); s.src=id[0]==="@" ? `${window.LEVEL==="b"?"../":""}audio/${id.slice(1)}.js?v=11` : `audio/${id}.js?v=11`; s.onload=ok; s.onerror=()=>{ s.remove(); no(); }; document.head.append(s); });
 const aKey = (t,m) => (m?"m|":"") + low(t).replace(/’/g,"'").trim();
 function findAudio(k){ for (const p in PACKS) if (PACKS[p][k]) return PACKS[p][k]; }
 async function say(text, {m=false, slow=S.slow}={}){
@@ -258,7 +258,7 @@ PAGES.home = () => {
   <section class="card row between"><div style="flex:1 1 12rem"><b>Спортза́л · Gym</b><br><span class="small soft">Twelve kinds of exercise, new every time. As much as you like</span></div><button class="btn main" data-go="gym">Train · Allenati</button></section>
   <section class="card row between"><div style="flex:1 1 12rem"><b>Мастерска́я · Workshop</b><br><span class="small soft">Tongue twisters, dictations, essays, poems, films, games. Something different every day</span></div><button class="btn main" data-go="atelier">Look in · Entra</button></section>
   ${School.card()}
-  <section class="card row between"><div style="flex:1 1 12rem"><b>Анало́говый режи́м · 1987</b><br><span class="small soft">Learn like people did before the internet: a paper dictionary, a pigeon, a rotary phone</span></div><button class="btn" data-go="analog">${Analog.on()?"Still offline":"Pull the plug"}</button></section>
+  <section class="card row between"><div style="flex:1 1 12rem"><b>Анало́говый режи́м · 1987</b><br><span class="small soft">A paper dictionary, a pigeon, a rotary phone, Toto Cutugno in a communal flat and a trial of macaroni</span></div><button class="btn" data-go="analog">${Analog.on()?"Still offline":"Pull the plug"}</button></section>
   ${Atelier.tasksHtml((S.tasks||[]).filter(t=>!t.done))}
   ${Pals.strip()}
   ${Care.aff()}

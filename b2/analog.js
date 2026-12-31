@@ -17,14 +17,16 @@ const Analog = {
   nav(){ if (!this.on()) return; this.c=(this.c||0)+1; if (this.c%5===0) setTimeout(()=>toast(this.TIPS[(this.c/5|0)%this.TIPS.length],3800),500); },
   look(){ document.documentElement.classList.toggle("ana",this.on()); },
   done(id,b=10){ const t=this.st(); t.st ||= {}; const f=!t.st[id]; t.st[id]=dayKey(); reward(f?b:3,"Analogue: "+id,"Без интерне́та!"); go("analog"); },
-  sh(id){ lessonShell(0,1,()=>go("analog")); pk("ana"); const x=this.L.find(l=>l[0]===id); return `<p class="kick">${x[1]} 1987</p><h1 lang="ru">${x[2]}</h1><p>${tr(x[3]+" · "+x[4])}</p>`; },
-  page(id){ if (id&&this["g_"+id]) return this["g_"+id](); const t=this.st(), n=this.L.filter(x=>t.st?.[x[0]]).length, on=this.on();
+  sh(id){ lessonShell(0,1,()=>go("analog")); pk("ana"); const x=[...this.L,...this.L2].find(l=>l[0]===id); return `<p class="kick">${x[1]} 1987</p><h1 lang="ru">${x[2]}</h1><p>${tr(x[3]+" · "+x[4])}</p>`; },
+  page(id){ if (id&&this["g_"+id]) return this["g_"+id](); const t=this.st(), n=[...this.L].filter(x=>t.st?.[x[0]]).length, on=this.on();
     lessonShell(0,1,()=>go("home")); page(`<div class="stack"><p class="kick">Анало́говое обуче́ние · Modalità analogica</p><h1>School before the internet · A scuola senza internet</h1>${tri("Так учи́лись на́ши ба́бушки. И вы́учились.","This is how our grandmothers studied. And it worked. · Così studiavano le nostre nonne. E ha funzionato.")}
       <button class="plug ${on?"off":""}" role="switch" aria-checked="${on}" data-act="plug"><span class="cord" aria-hidden="true"></span><span><b>${on?"Включи́ть интерне́т обра́тно":"Вы́дернуть интерне́т из розе́тки"}</b><span class="small">${on?"Plug the internet back in · Riattacca internet":"Pull the internet out of the wall · Stacca internet dalla presa"}</span></span></button>
       <p class="small soft">${otr("The whole site turns into a squared exercise book. Your lessons and coins stay. · Tutto il sito diventa un quaderno a quadretti. Lezioni e monete restano.")}</p>
+      ${this.extra()}
+      <h2>Шко́ла без проводо́в · A scuola senza fili</h2>
       <div class="anag">${this.L.map(x=>`<button class="card ${t.st?.[x[0]]?"done":""}" data-go="analog" data-arg="${x[0]}"><span class="ai" aria-hidden="true">${x[1]}</span><b lang="ru">${x[2]}</b><span class="small soft">${tr(x[3]+" · "+x[4])}</span></button>`).join("")}</div>
       <section class="card">${n>=8?`<p class="kick">Удостовере́ние</p><div class="note obl" style="text-align:center">${hand("Аттестат","own",{ h:26 })}<div>${hand("Фёдор Большеголовый","own",{ h:19 })}</div><p class="small" lang="ru">научи́лся жить без Wi-Fi<br>${ruDate(dayKey())}, печа́ть, по́дпись, вы́говор за опозда́ние</p></div>`:`<b>${n} / 8</b><p class="small soft" style="margin:0">${otr("Finish eight stations and get a certificate of survival without Wi-Fi. · Completa otto prove e avrai il diploma di sopravvivenza senza Wi-Fi.")}</p>`}</section></div>`,
-    { plug:()=>{ t.on=!t.on; save(); this.look(); Care.ding(t.on?180:660); this.page(); toast(t.on?"Щёлк. Тишина́. Click. Silence. 🔌":"Пии-и-и-у-у-шшш… Modem noises. We are back.",3500); } }); foot("Home · A casa",()=>go("home"),"","care"); },
+    { ...this.exActs(()=>{ const y=scrollY; this.page(); scrollTo(0,y); }), plug:()=>{ t.on=!t.on; save(); this.look(); Care.ding(t.on?180:660); this.page(); toast(t.on?"Щёлк. Тишина́. Click. Silence. 🔌":"Пии-и-и-у-у-шшш… Modem noises. We are back.",3500); } }); foot("Home · A casa",()=>go("home"),"","care"); },
 
   /* словарь: листаем */
   g_book(){ const h=this.sh("book"), W=[...new Set(Object.values(VOC).map(v=>v.en).filter(w=>/^[а-яё\u0301]+$/.test(w)))].sort((a,b)=>plain(a).localeCompare(plain(b),"ru")), P=[]; for (let i=0;i<W.length;i+=6) P.push(W.slice(i,i+6)); let p=0, fl=0, n=0; const T=pick(W,3);

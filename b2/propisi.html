@@ -39,7 +39,7 @@ select,input,button{font:inherit;padding:.6rem .8rem;border:2px solid #D9CFB8;bo
   <p id="pdf"></p>
 </div>
 <div id="out"></div>
-<script src="propis.js?v=13"></script><script src="school.js?v=13"></script>
+<script src="propis.js?v=14"></script><script src="school.js?v=14"></script>
 <script>
 const $=s=>document.querySelector(s), plain=t=>String(t).replace(/\u0301/g,""), esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])), it=s=>{ const p=String(s||"").split(" · "); return esc(p[0])+(p[1]?` · <i lang="it">${esc(p[1])}</i>`:""); };
 const B=/\/b2\//.test(location.pathname), K=SCHOOL.U.filter(u=>u.cu).sort((a,b)=>a.m-b.m), W=184;
