@@ -35,12 +35,12 @@ Object.assign(School,{
   s_jtell(u,ok){ page(`<div class="stack">${scene("hall","mysh")}${this.k(u,"tell it")}<h1>Tell one aloud · Raccontane una</h1><p>${tr("The prince has a serious face today. Tell a joke so that it cracks. · Oggi il principe è serio. Racconta una barzelletta e fagli perdere la serietà.")}</p><ul class="pts"><li>${otr("Tell it in the present tense. · Racconta al presente.")}</li><li>${otr("Make a pause before the last line. Count to two. · Fai una pausa prima dell'ultima battuta. Conta fino a due.")}</li><li>${otr("Don't laugh first. That's his job. · Non ridere per primo. Tocca a lui.")}</li></ul>${u.jk.map((J,i)=>`<details class="card" ${i?"":"open"}><summary><b>Joke ${i+1}</b></summary>${J.t.map((x,j)=>`<p class="en" lang="ru" style="margin:.25rem 0">${esc(x)}</p>`).join("")}</details>`).join("")}${recCard()}</div>`); recorder($("#rec"),()=>{}); foot("Рассказа́л · Raccontata",()=>{ Rec.kill(); ok(); },"","care"); },
 
   /* ---------- «Школа» рядом с каждым уроком курса ---------- */
-  mix(lv){ const U=this.of("U",lv), out=[]; for (let k=0;k<14;k++) Object.keys(this.SJ).forEach(s=>{ const x=U.filter(u=>u.sj===s&&!u.m)[k]; if (x) out.push(x); }); return out; },
+  mix(lv){ const U=this.of("U",lv), out=[]; for (let k=0;k<60;k++) Object.keys(this.SJ).forEach(s=>{ const x=U.filter(u=>u.sj===s&&!u.m)[k]; if (x) out.push(x); }); return out; },
   forLes(l){ const m=COURSE[l.mod-1], L=m.lessons, i=L.indexOf(l), U=this.forMod(m).U, own=U.filter(u=>u.m), old=U.filter(u=>!u.m), n=L.length; return [...own.filter((_,j)=>j%n===i),...old.filter((_,j)=>j%n===i)]; },
   strip(l){ const o=opened(l), U=this.forLes(l); if (!U.length) return ""; return `<div class="strip" role="group" aria-label="School for lesson ${l.id}">${U.map(u=>{ const d=this.done(u.id); return `<button class="${d?"done":""}" data-go="school" data-arg="${u.id}" ${o?"":"disabled"}><small>${esc(SJN[u.sj])}</small><span lang="ru">${esc(u.t)}</span>${d?`<i>${S.sch[u.id].g||"✓"}</i>`:""}</button>`; }).join("")}</div>`; },
   after(l){ const U=this.forLes(l).filter(u=>!this.done(u.id)); return U.length?`<section class="card"><b>Шко́ла к э́тому уро́ку · A scuola</b><div class="strip" style="margin-top:.6rem">${U.map(u=>`<button data-go="school" data-arg="${u.id}"><small>${esc(SJN[u.sj])}</small><span lang="ru">${esc(u.t)}</span></button>`).join("")}</div></section>`:""; }
 });
-const SJN = { ist:"History", lit:"Books", bio:"Lives", kul:"Culture", rech:"Speech", orf:"Spelling", pun:"Commas", sin:"Syntax", slo:"Words", kur:"Cursive", pos:"Proverbs", shu:"Jokes" };
+const SJN = { ist:"History", lit:"Books", bio:"Lives", kul:"Culture", geo:"Geography", rech:"Speech", orf:"Spelling", pun:"Commas", sin:"Syntax", slo:"Words", kur:"Cursive", pos:"Proverbs", shu:"Jokes" };
 
 /* ---------- Обводка: палец пишет поверх прописи ---------- */
 const Trace = {
