@@ -11,7 +11,7 @@ window.CONFIG = {
 
   /* Подарки для Феди: каждый приходит один раз, сообщением от вас. b — нейтрино, z — 🤌🏻. Новый подарок — новая строка с новым id. */
   gifts: [
-    { id:"ny-2027", b:500, z:0, txt:"С Новым годом, Федя! 🎄 Ты отлично занимаешься, и я тобой горжусь. Это тебе на подарки в магазине.\n\nHappy New Year! You are making great progress and I am proud of you.\n\nBuon anno! Stai andando benissimo e sono fiera di te.\n\nДаяна" }
+    { id:"ny-2027", b:100, z:0, txt:"С Новым годом, Федя! 🎄 Ты отлично занимаешься, и я тобой горжусь. Это тебе на подарки в магазине.\n\nHappy New Year! You are making great progress and I am proud of you.\n\nBuon anno! Stai andando benissimo e sono fiera di te.\n\nДаяна" }
   ],
 
   goalPerWeek: 4,                       // сколько дней занятий в неделю считаем целью

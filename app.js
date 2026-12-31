@@ -490,5 +490,7 @@ document.addEventListener("visibilitychange",()=>{ if (document.hidden) { const 
 (async()=>{ let T0="home"; try { T0=sessionStorage.getItem("fedya-tab")||"home"; sessionStorage.removeItem("fedya-tab"); } catch(e){} go(["review","dict","cab","shop","gym","atelier","settings","reads"].includes(T0)?T0:"home"); Learn.keys(); const H=location.hash; Auth.hash(); addEventListener("hashchange",()=>Auth.hash());
   if (H.startsWith("#fb=")) { try { const o=await unpack(H); if (!VIEW) applyFb(o.items||[]); } catch(e){} history.replaceState(null,"",location.pathname+location.search); }
   if (VIEW) await Sync.view(); else await Sync.pull();
+  /* подарок уменьшили, а Феде уже пришёл прежний: приводим к новой сумме */
+  if (!VIEW&&!PREVIEW) (CFG.gifts||[]).forEach(g=>{ const m=S.msgs.find(x=>x.id===g.id), d=m?(m.b||0)-(g.b||0):0; if (d>0) { S.coins.b=Math.max(0,S.coins.b-d); S.earned.b=Math.max(0,S.earned.b-d); m.b=g.b; save(); drawPurse(); Sync.soon(); if (tab==="home"&&!inLesson) go("home"); } });
   if (!VIEW&&!PREVIEW&&(Cloud.conf()||Sync.started(whole()))&&(CFG.gifts||[]).length) { if (applyFb(CFG.gifts.map(g=>({ d:dayKey(), ...g })))) Sync.soon(); }
   if ("serviceWorker" in navigator && location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{}); })();
