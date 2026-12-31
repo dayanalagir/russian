@@ -40,7 +40,7 @@ Object.assign(School,{
   strip(l){ const o=opened(l), U=this.forLes(l); if (!U.length) return ""; return `<div class="strip" role="group" aria-label="School for lesson ${l.id}">${U.map(u=>{ const d=this.done(u.id); return `<button class="${d?"done":""}" data-go="school" data-arg="${u.id}" ${o?"":"disabled"}><small>${esc(SJN[u.sj])}</small><span lang="ru">${esc(u.t)}</span>${d?`<i>${S.sch[u.id].g||"✓"}</i>`:""}</button>`; }).join("")}</div>`; },
   after(l){ const U=this.forLes(l).filter(u=>!this.done(u.id)); return U.length?`<section class="card"><b>Шко́ла к э́тому уро́ку · A scuola</b><div class="strip" style="margin-top:.6rem">${U.map(u=>`<button data-go="school" data-arg="${u.id}"><small>${esc(SJN[u.sj])}</small><span lang="ru">${esc(u.t)}</span></button>`).join("")}</div></section>`:""; }
 });
-const SJN = { ist:"History", lit:"Books", bio:"Lives", kul:"Culture", geo:"Geography", rech:"Speech", orf:"Spelling", pun:"Commas", sin:"Syntax", slo:"Words", kur:"Cursive", pos:"Proverbs", shu:"Jokes" };
+const SJN = { ist:"History", lit:"Books", bio:"Lives", kul:"Culture", geo:"Geography", nau:"Science", rech:"Speech", orf:"Spelling", pun:"Commas", sin:"Syntax", slo:"Words", kur:"Cursive", pos:"Proverbs", shu:"Jokes" };
 
 /* ---------- Обводка: палец пишет поверх прописи ---------- */
 const Trace = {
