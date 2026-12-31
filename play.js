@@ -295,6 +295,7 @@ const Plan = {
     if (l&&m>=10) add("les",m<=20?10:20,`Lesson ${l.id}`,l.t,"lesson",l.id,did(/^Lesson/));
     /* первые уроки: звуки и буквы вместо разговоров, до которых ещё рано */
     if (this.baby()) { const p=Learn.nextPhon(); if (p) add("snd",5,"Sounds · Suoni",p.t,"phon",p.id,did(/^Sounds/)); if (m>=20) add("ink",5,"Handwriting · Corsivo","Two letters, slowly","ink","",did(/^Handwriting/)); return P; }
+    { const u=m>=20&&School.next(); if (u||did(/^School/)) add("sch",10,"School · Scuola",u?plain(u.t):"Done for today","school",u?.id,did(/^School/)); }
     const s=PLAY.SIT.findIndex((x,i)=>x.lv===PLV&&!S.sit?.[i]), g=PLAY.G.find(x=>x.lv===PLV&&!S.gst?.[x.id]), odd=new Date().getDate()%2;
     if (m>=5) add("talk",5,"Speak · Parla",odd&&g||s<0?(g?`A guest: ${g.en.split(",")[0].split(" · ")[0]}`:"Play a role from a lesson"):`${PLAY.SIT[s].i} ${PLAY.SIT[s].en.split(" · ")[0]}`,odd&&g||s<0?(g?"guest":"role"):"sit",odd&&g||s<0?g?.id:s,did(/^(Guest|Situation|Role|Quest|Take two)/));
     const e=PLAY.SER.find(x=>x.lv===PLV&&!S.ser?.[x.n]); if (m>=20) add("ear",5,"Listen · Ascolta",e?`Office № 42, episode ${e.n}`:"Radio Neva","serial",e?.n,did(/^(Series|Radio|Space|Kitchen)/)); if (m>=30) add("fun",5,"Play · Gioca","The race, the rain or gossip","fun","",did(/^(Game|Rumour|Riddles|Handwriting|Diary)/)); if (!e&&P.find(x=>x.id==="ear")) P.find(x=>x.id==="ear").go="radio"; return P; },
