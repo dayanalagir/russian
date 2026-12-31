@@ -1,13 +1,13 @@
 /* Живая картинка на главной: нейтрино, красная машина, паучок. Нейтрино можно ловить пальцем */
 const Sky = {
   left:()=>Math.max(0,(CFG.catchPerDay||7)-(today().nu||0)),
-  html(){ const n=this.left(), st=[...Array(26)].map((_,i)=>`<i style="left:${(i*37)%100}%;top:${(i*53)%62}%;opacity:${.35+(i%5)*.13}"></i>`).join("");
+  IC:{ snow:"❄️", pizza:"🍕", star:"⭐" }, html(){ const n=AX().sky==="no"?0:this.left(), st=[...Array(26)].map((_,i)=>`<i style="left:${(i*37)%100}%;top:${(i*53)%62}%;opacity:${.35+(i%5)*.13}"></i>`).join("");
     return `<section class="sky" aria-label="The observatory at night"><div class="stars" aria-hidden="true">${st}</div>
     <svg class="city" viewBox="0 0 700 90" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M0 90V62h46V48h34v14h30V40h8V30h40v10h8v22h26V44h10q0-24 24-28V6h4v10q24 4 24 28h10v18h34V50h50v12h20V46h14L379 2l7 44h14v16h40V42h60v20h26V52h44v10h30V46h38v16h34v28z" fill="#0E1530"/><g fill="#F6D978">${[20,56,68,124,140,152,300,318,450,470,488,545,560,612,640,676].map((x,i)=>`<rect x="${x}" y="${56+i%3*9}" width="5" height="7" opacity="${.5+i%3*.25}"/>`).join("")}</g></svg>
     <button class="race" data-act="car" aria-label="The red racer"><span class="puffs"><i></i><i></i><i></i></span><img class="bump" src="${IMG}por/car.webp${IV}" alt=""></button>
     <button class="spd" data-act="spd" aria-label="The spider astronomer"><i class="thr"></i><img src="${IMG}por/spider.webp${IV}" alt=""></button>
-    <div class="nus">${[...Array(Math.min(4,n))].map((_,i)=>`<button class="nu" data-act="nu" style="--d:${i*2.3}s;--y:${14+i*17}%;--t:${7+i*1.7}s" aria-label="Catch a neutrino">${COIN_B}</button>`).join("")}</div>
-    <p class="skyt" id="skyt">${n?`Лови нейтрино! Tap to catch, ${n} left today`:"The detector is full for today. Bravo! 🤌🏻"}</p></section>`; },
+    <div class="nus">${[...Array(Math.min(4,n))].map((_,i)=>`<button class="nu" data-act="nu" style="--d:${i*2.3}s;--y:${14+i*17}%;--t:${7+i*1.7}s" aria-label="Catch it">${this.IC[AX().sky]?`<span class="emo">${this.IC[AX().sky]}</span>`:COIN_B}</button>`).join("")}</div>
+    <p class="skyt" id="skyt">${AX().sky==="no"?"Ти́хая ночь. Nothing flies tonight":n?`${{snow:"Лови́ снежи́нки!",pizza:"Лови́ пи́ццу!",star:"Лови́ звёзды!"}[AX().sky]||"Лови нейтрино!"} Tap to catch, ${n} left today`:"The detector is full for today. Bravo! 🤌🏻"}</p></section>`; },
   LINES:{ spider:["Пау́к means spider. Eight legs, zero articles.","I hang here and count neutrinos. You catch, I count.","Я астроно́м! A small one.","My web has better coverage than your phone.","Do your lesson, I'll hold the ceiling."], car:["Би-би! Пое́хали!","Кра́сная, бы́страя, скро́мная. Red, fast, modest.","Next stop: the genitive case!","I run on espresso. 🤌🏻","Vroom! That's вжух in Russian."] },
   hey(k){ const e=$(k==="car"?".race":".spd"); $("#skyt").textContent=Care.any(this.LINES[k]); Care.ding(k==="car"?330:760); if (k==="car") setTimeout(()=>Care.ding(330),220); e.classList.remove("hey"); void e.offsetWidth; e.classList.add("hey"); },
   catch(b){ if (!this.left()) return; const t=today(); t.nu=(t.nu||0)+1; S.caught=(S.caught||0)+1; earn(1); b.classList.add("got"); b.disabled=true; Care.ding(500+t.nu*60); setTimeout(()=>{ b.classList.remove("got"); b.disabled=false; if (!this.left()) b.remove(); },900);

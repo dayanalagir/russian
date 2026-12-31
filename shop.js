@@ -89,7 +89,7 @@ const Shop = {
 
 /* Часы теста: идут, только пока на экране вопрос. Разбор ответа время не тратит */
 const Clock = { left:0, on:false, extra:false,
-  start(sec, extra){ this.on=CFG.testTimer!==false; this.left=sec; this.extra=!!extra; },
+  start(sec, extra){ this.on=CFG.testTimer!==false&&!AX().notime; this.left=sec; this.extra=!!extra; },
   stop(){ this.on=false; },
   tick(){ if (this.on && this.left>0 && !$("#foot.ok,#foot.bad") && $("#view .opts,#view #bank,#view #ans")) this.left--; },
   html(){ const m=Math.floor(this.left/60); return this.left>0 ? `${ICON.clock}${m}:${String(this.left%60).padStart(2,"0")}` : `${ICON.clock}0:00`; }
