@@ -31,7 +31,7 @@ look();
 const PACKS = {}; window.AUDIO_PACK = (id,o) => PACKS[id] = o;
 const AU = new Audio(); let playToken = 0;
 /* «@имя» — звук разделов, общих для обоих курсов: лежит рядом с первым */
-const loadPack = id => PACKS[id.replace("@","")] ? Promise.resolve() : new Promise((ok,no)=>{ const s=document.createElement("script"); s.src=id[0]==="@" ? `${window.LEVEL==="b"?"../":""}audio/${id.slice(1)}.js?v=8` : `audio/${id}.js?v=8`; s.onload=ok; s.onerror=()=>{ s.remove(); no(); }; document.head.append(s); });
+const loadPack = id => PACKS[id.replace("@","")] ? Promise.resolve() : new Promise((ok,no)=>{ const s=document.createElement("script"); s.src=id[0]==="@" ? `${window.LEVEL==="b"?"../":""}audio/${id.slice(1)}.js?v=9` : `audio/${id}.js?v=9`; s.onload=ok; s.onerror=()=>{ s.remove(); no(); }; document.head.append(s); });
 const aKey = (t,m) => (m?"m|":"") + low(t).replace(/’/g,"'").trim();
 function findAudio(k){ for (const p in PACKS) if (PACKS[p][k]) return PACKS[p][k]; }
 async function say(text, {m=false, slow=S.slow}={}){
